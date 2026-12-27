@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Faraonova pyramida — dřevěný hlavolam ze 17 dílů</title>
+<meta name="description" content="3D dřevěný hlavolam: 17 dílů z 364 kostek, zásuvné zámky, vyřezávané znaky a zlatý vrchol.">
+<style>
+:root{--line:#6b4c2a;--text:#f6e8cc;--muted:#cbb08a;--gold:#e8bd62}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(90% 50% at 50% 0,#4d3119,#1e130a 60%,#110b06) fixed #110b06;color:var(--text);font:17px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-align:center}
+main{max-width:1040px;margin:0 auto;padding:28px 14px 56px}
+h1{font-weight:400;font-size:clamp(28px,6vw,48px);letter-spacing:.07em;line-height:1.15;margin:0}
+p{color:var(--muted);margin:8px auto;max-width:64ch}
+#stage{display:block;width:100%;height:min(76vh,680px);border:1px solid var(--line);border-radius:18px;margin-top:16px;cursor:grab;touch-action:none;background:#2a1b0f;box-shadow:0 30px 70px #000a}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 12px;margin-top:12px}
+button{background:linear-gradient(#4e331c,#2c1c0f);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 14px #e8bd6244}
+input[type=range]{accent-color:var(--gold)}
+#time{flex:1;min-width:220px}
+label{display:flex;gap:8px;align-items:center;color:var(--muted)}
+#status{min-height:3.3em;color:var(--gold);font-style:italic;font-size:19px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}
+#list button{border-radius:14px;padding:6px;font-size:15px}
+#list img{display:block;width:100%;aspect-ratio:1}
+#list button.in{opacity:.4}
+h2{font-weight:400;font-size:25px;margin:34px 0 0}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<h1>Faraonova pyramida</h1>
+<p><i>Sedmnáct dílů, 364 kostek. Některé se pokládají shora, jiné se zasouvají ze stran a zamykají sousedy. Zlatý vrchol přijde nakonec.</i></p>
+<canvas id="stage" aria-label="3D model dřevěné pyramidy; tažením otáčíte, kolečkem přibližujete"></canvas>
+<div class="bar">
+  <button id="play">▶ Složit</button>
+  <button id="prev">‹ Zpět</button>
+  <button id="next">Dál ›</button>
+  <input id="time" type="range" min="0" step="0.001" value="0" aria-label="Průběh skládání">
+</div>
+<div class="bar">
+  <button id="game" aria-pressed="false">Skládat sám</button>
+  <button id="hint" hidden>Poradit</button>
+  <label id="exl">Rozevřít <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
+</div>
+<p id="status" aria-live="polite"></p>
+<h2>Díly v pořadí skládání</h2>
+<p>Klepnutím na díl si přehrajete jeho zasunutí. V režimu „Skládat sám“ vybíráte díly klepnutím na stole nebo tady.</p>
+<div id="list"></div>
+<p style="margin-top:32px"><a href="../drevo/">← Kuličková dřevěná pyramida</a></p>
+</main>
+<script>
+'use strict';
+const DATA=[[0,[[-4,-2,0],[-3,-4,0],[-3,-3,0],[-3,-2,0],[-3,-1,0],[-3,0,0],[-3,1,0],[-2,-1,0],[-2,0,0],[-2,1,0],[-3,0,1],[-3,1,1],[-3,2,1],[-4,2,2],[-3,1,2],[-3,2,2],[-3,-3,3],[-3,-2,3],[-3,-1,3],[-3,0,3],[-3,1,3],[-3,2,3]]],[3,[[-1,1,3],[-1,2,3],[-1,1,2],[-1,2,2],[-1,3,2],[-2,3,2],[-1,3,1],[-1,4,1],[-2,2,3],[-1,4,0],[-1,5,0],[-1,3,0],[-2,5,0],[0,4,0],[0,5,0],[0,3,0],[1,3,0],[1,4,0],[1,5,0],[-3,3,2],[-3,5,0],[-4,5,0]]],[2,[[-4,0,2],[-4,-1,2],[-4,-2,2],[-4,-3,2],[-4,-3,1],[-5,-3,1],[-4,-4,2],[-4,-4,1],[-5,-4,1],[-4,-4,0],[-5,-4,0],[-6,-4,0],[-5,-3,0],[-6,-3,0],[-4,-3,0],[-4,-5,1],[-5,-5,1],[-4,-5,0],[-5,-5,0],[-6,-5,0],[-4,-6,0],[-5,-6,0],[-6,-6,0]]],[1,[[2,1,1],[2,2,1],[2,3,1],[2,2,0],[5,2,0],[2,1,0],[3,1,0],[4,1,0],[5,1,0],[5,3,0],[5,4,0],[5,5,0],[1,2,0],[1,1,0],[0,1,0],[0,2,0],[0,0,0],[-1,1,0],[-1,0,0],[-1,2,0],[-1,1,1],[-1,0,1],[-1,2,1],[-1,-1,0]]],[0,[[3,-5,1],[3,-5,0],[3,-4,0],[4,-5,1],[4,-5,0],[4,-6,0],[3,-6,0],[2,-5,0],[2,-6,0],[2,-4,0],[2,-3,0],[5,-6,0],[5,-5,0],[1,-6,0],[0,-6,0],[0,-5,0],[0,-4,0],[0,-3,0],[0,-3,1],[0,-3,2],[0,-3,3],[0,-2,0],[0,-1,0],[0,-1,1]]],[4,[[-2,2,1],[-2,1,1],[-2,0,1],[-2,-1,1],[-2,-2,1],[-2,-4,1],[-2,-5,1],[-2,-4,0],[-2,-5,0],[-2,-6,0],[-2,-2,0],[-2,-3,0],[-1,-3,0],[-1,-4,0],[-1,-5,0],[-1,-6,0],[-3,-5,0],[-3,-6,0]]],[2,[[-2,3,1],[-3,3,1],[-4,3,1],[-5,3,1],[-4,4,1],[-5,4,1],[-3,4,1],[-2,4,1],[-2,3,0],[-3,3,0],[-4,3,0],[-5,3,0],[-6,3,0],[-4,4,0],[-5,4,0],[-6,4,0],[-2,4,0],[-3,4,0],[-3,2,0],[-4,2,0],[-2,2,0],[-4,3,2],[-6,5,0],[-5,5,0]]],[0,[[2,2,3],[2,1,3],[2,0,3],[2,-1,3],[1,0,3],[1,-1,3],[0,0,3],[0,-1,3],[2,-2,3],[1,-2,3],[1,-2,2],[2,-2,2],[2,-2,1],[1,-2,1],[3,-2,2],[2,-2,0],[1,-2,0],[2,-1,0],[1,-1,0]]],[3,[[3,1,2],[3,2,2],[3,3,2],[2,1,2],[3,3,1],[3,4,1],[4,4,1],[3,3,0],[3,4,0],[3,5,0],[4,3,1],[4,3,0],[4,4,0],[4,5,0],[3,2,1],[4,2,1],[2,5,0],[3,2,0],[4,2,0],[2,3,0],[2,4,0],[2,4,1]]],[1,[[4,-3,1],[4,-3,0],[5,-3,0],[5,-2,0],[4,-2,1],[4,-2,0],[3,-2,1],[3,-3,1],[3,-4,1],[4,-4,1],[3,-3,0],[3,-2,0],[3,-1,0],[4,-1,0],[5,-1,0],[3,-4,2],[4,-4,0],[5,-4,0],[3,-3,2]]],[4,[[-2,2,2],[-2,1,2],[-2,0,2],[-2,-4,2],[-3,0,2],[-3,-1,2],[-3,-2,2],[-3,-3,2],[-3,-4,2],[-1,0,2],[-2,1,3],[-2,0,3],[-1,0,3],[-3,-1,1],[-3,-2,1],[-3,-3,1],[-3,-4,1],[-3,-5,1]]],[0,[[0,-4,1],[0,-4,2],[1,-4,2],[1,-4,1],[-1,-4,1],[-1,-4,2],[1,-5,1],[0,-5,1],[1,-4,0],[1,-5,0],[-1,-5,1],[2,-4,1],[2,-4,2],[2,-5,1],[1,-3,0],[1,-3,1],[1,-3,2],[1,-3,3],[2,-3,1],[2,-3,2],[2,-3,3]]],[3,[[0,2,2],[0,3,2],[1,2,2],[1,3,2],[0,2,3],[1,2,3],[1,2,1],[1,3,1],[1,4,1],[0,3,1],[0,4,1],[1,1,2],[0,2,1],[0,1,2],[1,1,3],[1,1,1],[0,1,1],[0,1,3],[2,2,2],[2,3,2]]],[2,[[-5,1,1],[-5,2,1],[-4,1,1],[-4,2,1],[-4,0,1],[-5,0,1],[-5,-1,1],[-4,-1,1],[-5,-1,0],[-6,-1,0],[-5,0,0],[-6,0,0],[-4,-2,1],[-5,-2,1],[-4,0,0],[-4,1,2],[-4,1,0],[-5,1,0],[-6,1,0],[-4,-1,0],[-5,-2,0],[-6,-2,0],[-5,2,0],[-6,2,0]]],[0,[[-1,-2,3],[-2,-2,3],[-2,-2,2],[-1,-1,3],[-2,-1,3],[-1,-2,2],[-1,-3,2],[-1,-3,3],[-2,-3,2],[-2,-3,3],[-1,-1,2],[-2,-1,2],[-1,-2,1],[-1,-3,1],[-1,-2,0],[-1,-1,1],[-2,-3,1],[0,-2,1],[0,-2,2],[0,-2,3]]],[1,[[1,0,2],[2,0,2],[3,0,2],[0,0,2],[1,0,1],[2,0,1],[3,0,1],[4,0,1],[1,0,0],[2,0,0],[3,0,0],[4,0,0],[5,0,0],[0,0,1],[4,1,1],[0,-1,2],[1,-1,2],[2,-1,2],[3,-1,2],[1,-1,1],[2,-1,1],[3,-1,1],[4,-1,1],[3,1,1]]],[0,[[-2,-2,4],[-2,-1,4],[-2,0,4],[-2,1,4],[-1,-2,4],[-1,-1,4],[-1,0,4],[-1,1,4],[0,-2,4],[0,-1,4],[0,0,4],[0,1,4],[1,-2,4],[1,-1,4],[1,0,4],[1,1,4],[-1,-1,5],[-1,0,5],[0,-1,5],[0,0,5]]]]; // [směr zasunutí, kostky]; pořadí = pořadí skládání
+const N=DATA.length,A=6,DIR=[[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
+const FROM=['shora','od východu','od západu','od severu','od jihu'];
+const $=id=>document.getElementById(id),cv=$('stage'),gl=cv.getContext('webgl2',{antialias:true});
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/Math.hypot(...a)),mix=(a,b,t)=>add(a,mul(sub(b,a),t)),ease=t=>t*t*(3-2*t),key=c=>c.join();
+
+/* ---------- geometrie: kostka oříznutá čtyřmi stěnami pyramidy ---------- */
+const PLANES=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]].map(n=>({n,d:A}));
+function cube([x,y,z]){
+ const v=(i,j,k)=>[x+i,y+j,z+k];
+ return[{n:[-1,0,0],p:[v(0,0,0),v(0,0,1),v(0,1,1),v(0,1,0)]},{n:[1,0,0],p:[v(1,0,0),v(1,1,0),v(1,1,1),v(1,0,1)]},
+ {n:[0,-1,0],p:[v(0,0,0),v(1,0,0),v(1,0,1),v(0,0,1)]},{n:[0,1,0],p:[v(0,1,0),v(0,1,1),v(1,1,1),v(1,1,0)]},
+ {n:[0,0,-1],p:[v(0,0,0),v(0,1,0),v(1,1,0),v(1,0,0)]},{n:[0,0,1],p:[v(0,0,1),v(1,0,1),v(1,1,1),v(0,1,1)]}]}
+function clip(faces,{n,d}){
+ const out=[],cap=[];
+ for(const f of faces){const q=[];f.p.forEach((a,i)=>{const b=f.p[(i+1)%f.p.length],da=dot(n,a)-d,db=dot(n,b)-d;
+   if(da<=1e-9)q.push(a);if(Math.abs(da)<=1e-9)cap.push(a);
+   if(da*db<-1e-12){const m=mix(a,b,da/(da-db));q.push(m);cap.push(m)}});
+  if(q.length>2&&area(q)>1e-6)out.push({...f,p:q})}
+ const u=[...new Map(cap.map(p=>[p.map(c=>c.toFixed(4)).join(),p])).values()];
+ if(u.length>2){const c=mul(u.reduce(add),1/u.length),nn=norm(n),e=norm(sub(u[0],c)),f=cross(nn,e);
+  u.sort((a,b)=>Math.atan2(dot(sub(a,c),f),dot(sub(a,c),e))-Math.atan2(dot(sub(b,c),f),dot(sub(b,c),e)));
+  if(area(u)>1e-6)out.push({n:nn,p:u,outer:1})}
+ return out}
+function area(p){let s=[0,0,0];for(let i=1;i<p.length-1;i++)s=add(s,cross(sub(p[i],p[0]),sub(p[i+1],p[0])));return Math.hypot(...s)/2}
+
+let seed=11;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+const PIECES=DATA.map(([di,cells],n)=>{
+ const mine=new Set(cells.map(key)),gold=n===N-1,tone=[0,1,2][n%3];
+ const tri=[],lines=[],edges=new Map();
+ for(const c of cells){let fs=cube(c);for(const pl of PLANES)fs=clip(fs,pl);
+  for(const f of fs){
+   if(!f.outer&&mine.has(key(add(c,f.n))))continue;
+   const mat=gold?5:f.outer?3+(c[2]%2?1:0):tone;
+   const flag=f.outer||(gold&&f.n[2]===0)?1:0;
+   for(let i=1;i<f.p.length-1;i++)for(const p of[f.p[0],f.p[i],f.p[i+1]])tri.push(...p,...f.n,mat,flag);
+   f.p.forEach((a,i)=>{const b=f.p[(i+1)%f.p.length];
+    const k=[a,b].map(p=>p.map(v=>v.toFixed(3)).join()).sort().join('|');
+    const e=edges.get(k)||{a,b,ns:[]};e.ns.push(f.n.map(v=>v.toFixed(2)).join());edges.set(k,e)})}}
+ // hrana = místo, kde se setkávají dvě různé plochy téhož dílu
+ for(const{a,b,ns}of edges.values())if(!(ns.length===2&&ns[0]===ns[1]))lines.push(...a,0,0,1,9,0,...b,0,0,1,9,0);
+ const lo=[0,1,2].map(i=>Math.min(...cells.map(c=>c[i]))),hi=[0,1,2].map(i=>Math.max(...cells.map(c=>c[i]))+1);
+ return{cells,di,gold,tri:new Float32Array(tri),lines:new Float32Array(lines),lo,hi,mid:mul(add(lo,hi),.5)}});
+
+// místa na stole kolem pyramidy (bez překryvů)
+{const boxes=[[-7,-7,7,7]];
+ [...PIECES].sort((a,b)=>(b.hi[0]-b.lo[0])*(b.hi[1]-b.lo[1])-(a.hi[0]-a.lo[0])*(a.hi[1]-a.lo[1])).forEach((p,i)=>{
+  const w=p.hi[0]-p.lo[0],h=p.hi[1]-p.lo[1];
+  for(let r=9;;r+=.5){let done=false;
+   for(let s=0;s<72&&!done;s++){const a=i*2.4+s*Math.PI/36,x=Math.cos(a)*r*1.12,y=Math.sin(a)*r*.95,
+     b=[x-w/2-.45,y-h/2-.45,x+w/2+.45,y+h/2+.45];
+    if(boxes.every(o=>b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3])){boxes.push(b);p.table=[x-p.mid[0],y-p.mid[1],-p.lo[2]];done=true}}
+   if(done)break}})}
+
+// závislosti pro hru: co musí být na místě dřív
+{const owner=new Map();PIECES.forEach((p,i)=>p.cells.forEach(c=>owner.set(key(c),i)));
+ PIECES.forEach(p=>p.need=new Set());
+ PIECES.forEach((p,i)=>p.cells.forEach(c=>{
+  for(let t=1;t<13;t++){const j=owner.get(key(add(c,mul(DIR[p.di],t))));if(j!==undefined&&j!==i)PIECES[j].need.add(i)}
+  const under=owner.get(key(add(c,[0,0,-1])));if(under!==undefined&&under<i)p.need.add(under)}));
+ PIECES[N-1].need=new Set(PIECES.keys());PIECES[N-1].need.delete(N-1)}
+
+/* ---------- shadery ---------- */
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 m;
+uniform mat4 vp,lvp;uniform vec3 off;
+out vec3 op,wp,nn;out vec4 sp;flat out int mat;flat out int deco;
+void main(){op=p;wp=p+off;nn=n;mat=int(m.x+.5);deco=int(m.y+.5);sp=lvp*vec4(wp,1.);gl_Position=vp*vec4(wp,1.);}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;
+in vec3 op,wp,nn;in vec4 sp;flat in int mat;flat in int deco;
+uniform sampler2DShadow sh;uniform sampler2D atlas;uniform vec3 eye,sun;uniform float glow;out vec4 o;
+float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 wood(vec3 p,vec3 a,vec3 b,float freq){
+ float w=vn(p*vec3(.35,1.4,1.4))*1.4+vn(p*3.)*.18;
+ float r=fract((length(p.yz-vec2(-9.,-7.))+w*.7)*freq);
+ float late=smoothstep(.45,.93,r)*(1.-smoothstep(.93,1.,r));
+ float pore=vn(p*vec3(3.,38.,38.))-.5;
+ return mix(a,b,late*.45+vn(p*.6)*.3)*(1.+pore*.16);}
+void main(){
+ vec3 N=normalize(nn),c;float spec=.12,pw=28.;
+ if(mat==0)c=wood(op,vec3(.80,.55,.31),vec3(.55,.32,.15),2.2);
+ else if(mat==1)c=wood(op.yxz,vec3(.70,.43,.22),vec3(.44,.23,.10),2.6);
+ else if(mat==2)c=wood(op,vec3(.48,.29,.17),vec3(.22,.12,.07),2.4);
+ else if(mat==3)c=wood(op.zxy,vec3(.93,.76,.50),vec3(.76,.55,.31),2.0);
+ else if(mat==4)c=wood(op.zyx,vec3(.45,.26,.16),vec3(.20,.10,.06),3.0);
+ else if(mat==5){c=mix(vec3(.62,.43,.11),vec3(.78,.60,.24),vn(op*5.));spec=.45;pw=30.;}
+ else if(mat==7){float pl=floor(wp.y/3.4);c=wood(wp+vec3(pl*7.3,0,pl*.7),vec3(.66,.53,.37),vec3(.42,.30,.19),1.3);
+   c*=.86+.2*h(vec3(pl));c*=1.-.45*smoothstep(.035,.0,abs(fract(wp.y/3.4)-.0)*3.4);c*=1.-.15*vn(wp*vec3(.7,5.,1.));spec=.04;}
+ else c=wood(op,vec3(.55,.34,.18),vec3(.32,.18,.09),2.);
+ if(deco==1){
+  vec3 an=abs(N);bool xs=an.x>an.y;
+  float u=xs?op.y*sign(N.x):-op.x*sign(N.y);
+  float z=op.z,row=floor(z),face=xs?(N.x>0.?0.:1.):(N.y>0.?2.:3.);
+  if(z<.42){ // lem u paty
+   vec2 g=vec2(fract(u*2.),(z-.08)/.28);
+   if(g.y>0.&&g.y<1.){float k=step(.18,abs(g.x-.5))*step(abs(g.x-.5),.3)+step(abs(g.x-.5),.18)*step(.6,g.y);c*=1.-.45*k;}
+   c*=1.-.5*step(abs(z-.4),.018);
+  }else{
+   float id=floor(h(vec3(floor(u),row,face))*8.);
+   vec2 g=vec2(fract(u),(fract(z)-(row<.5?.42:0.))/(row<.5?.58:1.));
+   if(mat==5){g=vec2(u*.5+.5,(z-4.)/1.3);id=floor(mod(face,2.))+2.;}
+   if(g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.){
+    vec3 t=texture(atlas,vec2((id+g.x)/8.,1.-g.y)).rgb;
+    c=mix(c,c*.28,t.r);c=mix(c,vec3(.62,.16,.08),t.g*.9);c=mix(c,vec3(.08,.45,.45),t.b*.9);
+    if(mat==4)c=mix(c,vec3(.86,.66,.36),t.r*.55);}
+   if(mat!=5)c=mix(c,vec3(.9,.7,.3),step(abs(fract(z)-.95),.015)*.7);
+  }}
+ vec3 s=sp.xyz/sp.w*.5+.5;float lit=0.;
+ float bias=max(.0035*(1.-dot(N,sun)),.0012);
+ for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)
+  lit+=texture(sh,vec3(s.xy+vec2(i,j)/2048.,s.z-bias));
+ lit/=25.;
+ float diff=max(dot(N,sun),0.)*lit;
+ vec3 amb=mix(vec3(.30,.20,.13),vec3(.50,.50,.54),N.z*.5+.5);
+ vec3 V=normalize(eye-wp);float sp2=pow(max(dot(N,normalize(sun+V)),0.),pw)*spec*lit;
+ vec3 col=c*(amb+vec3(1.12,.94,.72)*diff)+vec3(1.,.9,.65)*sp2+c*glow*vec3(.9,.7,.25);
+ if(mat==7)col=mix(col,vec3(.16,.10,.06),smoothstep(17.,34.,length(wp.xy)));
+ o=vec4(pow(col,vec3(.95)),1.);}`;
+const LFS=`#version 300 es
+precision highp float;out vec4 o;void main(){o=vec4(.10,.05,.02,.62);}`;
+const SFS=`#version 300 es
+precision highp float;void main(){}`;
+function program(fs){const p=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+ gl.linkProgram(p);const u={};for(const n of['vp','lvp','off','sh','atlas','eye','sun','glow'])u[n]=gl.getUniformLocation(p,n);return{p,u}}
+function mesh(data){const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ [[0,3,0],[1,3,12],[2,2,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o)});return{vao,n:data.length/8}}
+
+/* ---------- vyřezávané znaky (vlastní kresby) ---------- */
+function atlasCanvas(){
+ const c=document.createElement('canvas');c.width=2048;c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#000';x.fillRect(0,0,2048,256);x.lineCap=x.lineJoin='round';
+ const P=(d,col='#f00',w=11,fill)=>{const p=new Path2D(d);x.strokeStyle=x.fillStyle=col;x.lineWidth=w;fill?x.fill(p):x.stroke(p)};
+ const G=[
+  ()=>{P('M40 112 Q128 45 216 108 Q128 165 40 112 Z');P('M102 108a24 24 0 1 0 48 0a24 24 0 1 0 -48 0','#00f',8,1);P('M36 82 Q128 20 220 76','#f00',16);P('M118 148 L110 214');P('M140 146 Q175 215 215 190 Q212 165 195 176')},
+  ()=>{P('M128 30 C60 30 90 118 128 122 C166 118 196 30 128 30 Z','#f00',15);P('M62 134 H194 M128 122 V226','#f00',18);P('M104 62a24 24 0 1 0 48 0a24 24 0 1 0 -48 0','#0f0',8,1)},
+  ()=>{P('M128 70a42 62 0 1 0 .1 0','#f00',12);P('M86 122 H170 M128 122 V194','#f00',7);P('M110 44a18 18 0 1 0 36 0a18 18 0 1 0 -36 0','#0f0',8,1);P('M88 104 Q30 90 34 40 M168 104 Q226 90 222 40 M88 150 L40 172 L46 220 M168 150 L216 172 L210 220','#00f',12)},
+  ()=>{P('M70 70 Q95 30 128 62 L120 96 Q190 100 214 178 L150 170 Q80 170 80 110 L96 76 L60 82 Z','#f00',10);P('M118 170 V214 H148 M150 170 V214 H180');P('M92 60a8 8 0 1 0 .1 0','#0f0',8,1)},
+  ()=>{for(const y of[55,105,155])P(`M38 ${y} l30 24 30 -24 30 24 30 -24 30 24 30 -24`,'#00f',12);P('M58 214 H198','#f00',14)},
+  ()=>{P('M128 22 C64 22 58 40 58 70 V190 C58 220 80 226 128 226 C176 226 198 220 198 190 V70 C198 40 192 22 128 22 Z M52 238 H204','#f00',10);P('M128 45a22 22 0 1 0 .1 0','#0f0',8,1);P('M92 112 H164 M92 140 l18 -12 18 12 18 -12 18 12 M100 196 V168 H156 V196','#f00',9);P('M104 180a6 6 0 1 0 .1 0 M150 180a6 6 0 1 0 .1 0','#00f',8)},
+  ()=>{P('M128 24 C96 60 100 190 128 228 C160 180 170 70 128 24 Z','#f00',10);P('M128 50 V206','#00f',9);P('M58 70 H84 M58 120 H84 M58 170 H84 M178 70 H204 M178 120 H204 M178 170 H204','#f00',13)},
+  ()=>{P('M128 42a46 46 0 1 0 .1 0','#0f0',8,1);P('M128 42a46 46 0 1 0 .1 0','#f00',9);P('M30 150 Q128 100 226 150 M46 180 H210 M80 208 H176','#f00',12);P('M30 150 l12 40 M226 150 l-12 40','#00f',10)}];
+ G.forEach((draw,i)=>{x.setTransform(1,0,0,1,i*256,0);draw();x.strokeStyle='#f00';x.lineWidth=5;x.strokeRect(12,8,232,240)});
+ return c}
+
+/* ---------- kamera a scéna ---------- */
+const M={mul(a,b){const r=new Float32Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)r[c*4+i]+=a[k*4+i]*b[c*4+k];return r},
+ look(e,t){const f=norm(sub(t,e)),s=norm(cross(f,[0,0,1])),u=cross(s,f);return{m:new Float32Array([s[0],u[0],-f[0],0,s[1],u[1],-f[1],0,s[2],u[2],-f[2],0,-dot(s,e),-dot(u,e),dot(f,e),1]),f,s,u}},
+ persp:(fov,a,n,f)=>{const t=1/Math.tan(fov/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])},
+ ortho:(r,n,f)=>new Float32Array([1/r,0,0,0,0,1/r,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1])};
+const SUN=norm([-.45,-.5,.75]),LVP=M.mul(M.ortho(26,1,90),M.look(mul(SUN,45),[0,0,0]).m);
+let yaw=.62,pitch=.55,dist=50,time=0,goal=N,playing=false,explode=0,dirty=true,W,H,cam;
+let game=false,placed=new Set(),flying=new Map(),shake=null,hinted=-1;
+const main=program(FS),line=program(LFS),shadow=program(SFS);
+const floor=mesh(new Float32Array([[-60,-60],[60,-60],[60,60],[-60,-60],[60,60],[-60,60]].flatMap(([x,y])=>[x,y,-.36,0,0,1,7,0])));
+// rám pod pyramidou
+const base=(()=>{const t=[];for(const pl of[cubeBox([-6.35,-6.35,-.36],[6.35,6.35,-.002])])for(const f of pl)for(let i=1;i<f.p.length-1;i++)for(const p of[f.p[0],f.p[i],f.p[i+1]])t.push(...p,...f.n,4,0);return mesh(new Float32Array(t))})();
+function cubeBox(a,b){return cube([0,0,0]).map(f=>({n:f.n,p:f.p.map(p=>p.map((v,i)=>v?b[i]:a[i]))}))}
+PIECES.forEach(p=>{p.m=mesh(p.tri);p.l=mesh(p.lines)});
+gl.activeTexture(gl.TEXTURE1);const at=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,at);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlasCanvas());gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.activeTexture(gl.TEXTURE0);const st=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,st);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048);
+for(const[k,v]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,st,0);
+
+// cesta dílu: ze stolu obloukem před ústí, pak rovně na místo
+function offset(p,t){
+ const stage=mul(DIR[p.di],p.gold?5:p.di?9:7);
+ let o;
+ if(t<=0)o=p.table;
+ else if(t<.6){const u=ease(t/.6);o=mix(p.table,stage,u);o[2]+=Math.sin(Math.PI*u)*6}
+ else o=mul(stage,1-ease(Math.min(1,(t-.6)/.4)));
+ return o}
+const progress=i=>game?(placed.has(i)?1:flying.get(i)??0):Math.min(1,Math.max(0,time-i));
+function where(i){
+ const p=PIECES[i],t=progress(i);let o=offset(p,t);
+ if(t>=1&&explode){const v=[p.mid[0],p.mid[1],p.mid[2]*1.2];o=add(o,mul(v,explode*(p.gold?.9:.75)))}
+ if(shake&&shake.i===i)o=add(o,[Math.sin(shake.t*45)*.4*(.5-shake.t),0,.0]);
+ return o}
+function render(){
+ const cp=Math.cos(pitch),target=[0,0,1.6],left=1-PIECES.reduce((s,_,i)=>s+progress(i),0)/N,near=dist*(.6+.4*ease(Math.min(1,left*3))),
+  eye=add(target,mul([Math.sin(yaw)*cp,-Math.cos(yaw)*cp,Math.sin(pitch)],near));
+ const aspect=W/H,fov=aspect<1.2?2*Math.atan(Math.tan(.31)*1.2/aspect):.62,view=M.look(eye,target);
+ cam={eye,...view,fov,aspect};
+ const VP=M.mul(M.persp(fov,aspect,1,200),view.m),off=PIECES.map((_,i)=>where(i));
+ const scene=(pr,vp)=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniformMatrix4fv(pr.u.lvp,false,LVP);
+  gl.uniform1f(pr.u.glow,0);gl.uniform3f(pr.u.off,0,0,0);
+  for(const m of[floor,base]){gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n)}
+  PIECES.forEach((p,i)=>{gl.uniform3fv(pr.u.off,off[i]);gl.uniform1f(pr.u.glow,i===hinted?.55:0);gl.bindVertexArray(p.m.vao);gl.drawArrays(gl.TRIANGLES,0,p.m.n)})};
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);
+ gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);scene(shadow,LVP);gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.16,.10,.06,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.bindTexture(gl.TEXTURE_2D,st);gl.useProgram(main.p);
+ gl.uniform1i(main.u.sh,0);gl.uniform1i(main.u.atlas,1);gl.uniform3fv(main.u.eye,eye);gl.uniform3fv(main.u.sun,SUN);
+ gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);scene(main,VP);gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(line.p);gl.uniformMatrix4fv(line.u.vp,false,VP);gl.uniformMatrix4fv(line.u.lvp,false,LVP);
+ PIECES.forEach((p,i)=>{gl.uniform3fv(line.u.off,off[i]);gl.bindVertexArray(p.l.vao);gl.drawArrays(gl.LINES,0,p.l.n)})}
+
+/* ---------- miniatury dílů (2D, malířský algoritmus) ---------- */
+function thumb(p){
+ const c=document.createElement('canvas');c.width=c.height=220;const x=c.getContext('2d');
+ const pr=v=>{const d=sub(v,p.mid);return[110+(d[0]*.82-d[1]*.57)*24,115-(d[2]*.8+(d[0]*.57+d[1]*.82)*.5)*24,(d[0]*.57+d[1]*.82)-d[2]*.6]};
+ const faces=[],a=p.tri;
+ for(let i=0;i<a.length;i+=24){const q=[0,8,16].map(k=>[a[i+k],a[i+k+1],a[i+k+2]]),n=[a[i+3],a[i+4],a[i+5]];
+  if(dot(n,[-.57,-.82,.6])<=0)continue;const s=q.map(pr);faces.push({s,n,m:a[i+6],d:(s[0][2]+s[1][2]+s[2][2])/3})}
+ faces.sort((u,v)=>v.d-u.d);
+ const COL=[[204,140,80],[178,110,56],[122,74,44],[238,194,128],[115,66,41],[232,180,60]];
+ for(const f of faces){const k=.55+.5*Math.max(0,dot(f.n,norm([-.3,-.6,.75])));x.fillStyle=x.strokeStyle=`rgb(${COL[f.m].map(v=>v*k|0)})`;
+  x.beginPath();f.s.forEach((s,i)=>i?x.lineTo(s[0],s[1]):x.moveTo(s[0],s[1]));x.closePath();x.fill();x.stroke()}
+ return c.toDataURL()}
+PIECES.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML=`<img alt="" src="${thumb(p)}">${i+1}. ${p.gold?'vrchol':FROM[p.di]}`;
+ b.onclick=()=>{if(game)pick(i);else{time=i;goal=i+1;playing=true;ui()}cv.scrollIntoView({behavior:'smooth',block:'center'})};
+ $('list').append(b)});
+
+/* ---------- ovládání ---------- */
+let message='';
+function ui(){
+ $('time').max=N;$('time').value=game?placed.size:time;
+ $('play').textContent=playing?'❚❚ Pauza':time>=N?'↺ Znovu':'▶ Složit';
+ for(const id of['play','prev','next','time'])$(id).disabled=game;
+ $('hint').hidden=!game;$('game').textContent=game?'Ukončit skládání':'Skládat sám';$('game').setAttribute('aria-pressed',game);
+ [...$('list').children].forEach((b,i)=>b.classList.toggle('in',progress(i)>=1));
+ const i=Math.min(N-1,Math.floor(time)),p=PIECES[i];
+ $('status').textContent=game?(placed.size===N?'Pyramida stojí. Zlatý vrchol září.':message||`Usazeno ${placed.size} z ${N}. Vyberte další díl.`)
+  :time===0?'Díly leží na stole. Stiskněte „Složit“, nebo to zkuste sami.':time>=N?'Hotovo. Sedmnáct dílů zapadlo na své místo.'
+  :`Díl ${i+1} z ${N}: ${p.gold?'zlatý vrchol se snáší shora':p.di?'zasouvá se vodorovně '+FROM[p.di]:'pokládá se shora'}.`;
+ dirty=true}
+function pick(i){
+ if(placed.has(i)||flying.has(i))return;
+ const missing=[...PIECES[i].need].filter(j=>!placed.has(j));hinted=-1;
+ if(missing.length){shake={i,t:0};message='Tenhle díl ještě nedrží nebo by zablokoval jiný. Zkuste jiný.'}
+ else{flying.set(i,0);message=''}ui()}
+$('play').onclick=()=>{if(playing)playing=false;else{if(time>=N)time=0;goal=N;playing=true}ui()};
+$('next').onclick=()=>{goal=Math.min(N,Math.floor(time+1e-9)+1);playing=true;ui()};
+$('prev').onclick=()=>{playing=false;time=Math.max(0,Math.ceil(time-1e-9)-1);ui()};
+$('time').oninput=e=>{playing=false;time=+e.target.value;ui()};
+$('explode').oninput=e=>{explode=+e.target.value;dirty=true};
+$('game').onclick=()=>{game=!game;playing=false;placed.clear();flying.clear();hinted=-1;message='';time=0;explode=0;$('explode').value=0;ui()};
+$('hint').onclick=()=>{hinted=PIECES.findIndex((p,i)=>!placed.has(i)&&!flying.has(i)&&[...p.need].every(j=>placed.has(j)));if(hinted>=0)message='Svítící díl teď zapadne.';ui()};
+// který díl je pod prstem
+function hit(e){
+ const r=cv.getBoundingClientRect(),t=Math.tan(cam.fov/2),sx=((e.clientX-r.left)/r.width*2-1)*t*cam.aspect,sy=(1-(e.clientY-r.top)/r.height*2)*t;
+ const d=norm(add(cam.f,add(mul(cam.s,sx),mul(cam.u,sy))));let best=-1,near=1e9;
+ PIECES.forEach((p,i)=>{const o=sub(cam.eye,where(i));for(const c of p.cells){let a=0,b=near;
+   for(let k=0;k<3;k++){let t0=(c[k]-o[k])/d[k],t1=(c[k]+1-o[k])/d[k];if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1)}
+   if(a<=b&&a<near){near=a;best=i}}});
+ return best}
+const ptr=new Map();let moved=0,pinch=0;
+cv.onpointerdown=e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(ptr.size===1)moved=0;pinch=0};
+cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(ptr.size===1){yaw-=dx*.008;pitch=Math.min(1.45,Math.max(.12,pitch+dy*.006))}
+ else{const[a,b]=[...ptr.values()],s=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.min(80,Math.max(20,dist*pinch/s));pinch=s;moved=99}
+ dirty=true};
+cv.onpointerup=e=>{if(game&&ptr.size===1&&moved<8){const i=hit(e);if(i>=0)pick(i)}ptr.delete(e.pointerId)};
+cv.onpointercancel=e=>ptr.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(80,Math.max(20,dist*Math.exp(e.deltaY*.001)));dirty=true},{passive:false});
+function resize(){const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;dirty=true}
+addEventListener('resize',resize);
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+ if(playing){time=Math.min(goal,time+dt/2);if(time>=goal)playing=false;ui()}
+ for(const[i,t]of flying){const u=t+dt/2;if(u>=1){flying.delete(i);placed.add(i)}else flying.set(i,u);ui()}
+ if(shake){shake.t+=dt;if(shake.t>.5)shake=null;dirty=true}
+ if(dirty){dirty=false;render()}
+ requestAnimationFrame(frame)}
+resize();ui();render();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
