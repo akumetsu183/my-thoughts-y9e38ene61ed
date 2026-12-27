@@ -62,7 +62,9 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1]
 const norm=a=>mul(a,1/Math.hypot(...a)),mix=(a,b,t)=>add(a,mul(sub(b,a),t)),ease=t=>t*t*(3-2*t),key=c=>c.join();
 
 /* ---------- geometrie: kostka oříznutá čtyřmi stěnami pyramidy ---------- */
-const PLANES=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]].map(n=>({n,d:A}));
+const PLANES=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]].map(n=>({n,d:A})),R=.8;
+for(const sx of[1,-1])for(const sy of[1,-1])for(let k=1;k<6;k++){const a=k*Math.PI/12,c=Math.cos(a),s=Math.sin(a);
+ PLANES.push({n:[sx*c,sy*s,c+s],d:A*(c+s)-R*(c+s-1)})}
 function cube([x,y,z]){
  const v=(i,j,k)=>[x+i,y+j,z+k];
  return[{n:[-1,0,0],p:[v(0,0,0),v(0,0,1),v(0,1,1),v(0,1,0)]},{n:[1,0,0],p:[v(1,0,0),v(1,1,0),v(1,1,1),v(1,0,1)]},
@@ -93,9 +95,9 @@ const PIECES=DATA.map(([di,cells],n)=>{
    for(let i=1;i<f.p.length-1;i++)for(const p of[f.p[0],f.p[i],f.p[i+1]])tri.push(...p,...f.n,mat,flag);
    f.p.forEach((a,i)=>{const b=f.p[(i+1)%f.p.length];
     const k=[a,b].map(p=>p.map(v=>v.toFixed(3)).join()).sort().join('|');
-    const e=edges.get(k)||{a,b,ns:[]};e.ns.push(f.n.map(v=>v.toFixed(2)).join());edges.set(k,e)})}}
+    const e=edges.get(k)||{a,b,ns:[]};e.ns.push(f.n.map(v=>v.toFixed(2)).join());e.out=(e.out||0)+(f.outer?1:0);edges.set(k,e)})}}
  // hrana = místo, kde se setkávají dvě různé plochy téhož dílu
- for(const{a,b,ns}of edges.values())if(!(ns.length===2&&ns[0]===ns[1]))lines.push(...a,0,0,1,9,0,...b,0,0,1,9,0);
+ for(const{a,b,ns,out}of edges.values())if(!(ns.length===2&&(ns[0]===ns[1]||out===2)))lines.push(...a,0,0,1,9,0,...b,0,0,1,9,0);
  const lo=[0,1,2].map(i=>Math.min(...cells.map(c=>c[i]))),hi=[0,1,2].map(i=>Math.max(...cells.map(c=>c[i]))+1);
  return{cells,di,gold,tri:new Float32Array(tri),lines:new Float32Array(lines),lo,hi,mid:mul(add(lo,hi),.5)}});
 
@@ -150,13 +152,24 @@ void main(){
  else c=wood(op,vec3(.55,.34,.18),vec3(.32,.18,.09),2.);
  float cavity=0.;
  if(deco==1){
+  // plynulá normála přes zaoblenou hranu
+  vec2 d2=abs(op.xy)-(7.-op.z-.8);
+  bool rib=min(d2.x,d2.y)>0.;
+  if(rib){vec2 k2=normalize(d2);N=normalize(vec3(sign(op.x)*k2.x,sign(op.y)*k2.y,k2.x+k2.y));}
+  if(mat!=5){ // hladká ořechová lišta s vypálenou linkou po stranách
+   float edge=min(d2.x,d2.y);
+   if(rib){c=wood(op.zxy,vec3(.34,.19,.10),vec3(.17,.09,.045),3.4);spec=.45;pw=40.;}
+   c=mix(c,vec3(.10,.045,.018),(1.-smoothstep(.012,.035,abs(edge+.07)))*step(-.2,max(d2.x,d2.y))*.9);
+  }
   vec3 an=abs(N);bool xs=an.x>an.y;
   vec3 T=xs?vec3(0,sign(N.x),0):vec3(-sign(N.y),0,0),B=normalize(cross(N,T));if(B.z<0.)B=-B;
   float u=dot(op,T),z=op.z,row=floor(z),face=xs?(N.x>0.?0.:1.):(N.y>0.?2.:3.);
   float id=floor(h(vec3(floor(u),row,face))*12.);
   vec2 g=vec2(fract(u),fract(z));
-  if(mat==5){g=vec2(u*.5+.5,(z-5.)/1.35);id=face+4.;}
-  if(g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.){
+  if(mat==5){g=vec2(u/.9+.5,(z-5.08)/.75);id=face+4.;}
+  float f0=floor(u);
+  bool whole=mat==5||max(-f0,f0+1.)<=7.-row-2.;
+  if(whole&&!rib&&g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.){
    vec3 V=normalize(eye-wp);
    vec2 par=vec2(dot(V,T),dot(V,B))/max(dot(V,N),.35)*vec2(.028,.022);
    vec2 q=vec2((id+clamp(g.x,.01,.99))/12.,1.-g.y);
@@ -251,7 +264,15 @@ let game=false,placed=new Set(),flying=new Map(),shake=null,hinted=-1;
 const main=program(FS),line=program(LFS),shadow=program(SFS);
 const floor=mesh(new Float32Array([[-60,-60],[60,-60],[60,60],[-60,-60],[60,60],[-60,60]].flatMap(([x,y])=>[x,y,-.75,0,0,1,7,0])));
 // dvoustupňový podstavec
-const base=(()=>{const t=[];for(const[r,z0,z1]of[[7.3,-.36,-.16],[7.6,-.75,-.36]])for(const f of cubeBox([-r,-r,z0],[r,r,z1===-.16?-.002:z1]))for(let i=1;i<f.p.length-1;i++)for(const p of[f.p[0],f.p[i],f.p[i+1]])t.push(...p,...f.n,4,0);return mesh(new Float32Array(t))})();
+const base=(()=>{const t=[];
+ for(const[r,z0,z1]of[[7.3,-.36,-.002],[7.65,-.75,-.36]]){
+  const q=1.1,ring=[];
+  [[1,1],[-1,1],[-1,-1],[1,-1]].forEach(([sx,sy],n)=>{for(let k=0;k<=8;k++){const a=(n+k/8)*Math.PI/2,nx=Math.cos(a),ny=Math.sin(a);ring.push({p:[sx*(r-q)+nx*q,sy*(r-q)+ny*q],n:[nx,ny,0]})}});
+  const v=(p,z,n)=>t.push(p[0],p[1],z,...n,4,0);
+  ring.forEach((a,i)=>{const b=ring[(i+1)%ring.length];
+   v(a.p,z0,a.n);v(b.p,z0,b.n);v(b.p,z1,b.n);v(a.p,z0,a.n);v(b.p,z1,b.n);v(a.p,z1,a.n);
+   v([0,0],z1,[0,0,1]);v(a.p,z1,[0,0,1]);v(b.p,z1,[0,0,1])})}
+ return mesh(new Float32Array(t))})();
 function cubeBox(a,b){return cube([0,0,0]).map(f=>({n:f.n,p:f.p.map(p=>p.map((v,i)=>v?b[i]:a[i]))}))}
 PIECES.forEach(p=>{p.m=mesh(p.tri);p.l=mesh(p.lines)});
 gl.activeTexture(gl.TEXTURE1);const at=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,at);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlasCanvas());gl.generateMipmap(gl.TEXTURE_2D);
