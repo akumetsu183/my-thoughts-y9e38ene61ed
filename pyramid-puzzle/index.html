@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Pyramida ze 30 kuliček — hlavolam a postup složení</title>
+<meta name="description" content="3D hlavolam: šest dílků po pěti kuličkách, jedna pyramida. Animovaný postup složení.">
+<style>
+:root{--bg:#14100b;--surface:#221b13;--line:#3d3025;--text:#f2e8d8;--muted:#b9a68c;--gold:#D9A441}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+h1{font:600 clamp(24px,5vw,36px)/1.2 Palatino,Georgia,serif;margin:0 0 4px}
+p{color:var(--muted);margin:6px 0}
+#stage{display:block;width:100%;height:min(70vh,600px);border:1px solid var(--line);border-radius:12px;background:radial-gradient(120% 90% at 50% 30%,#3a2d20,#17120d);cursor:grab;touch-action:none;margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
+button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:var(--gold)}
+label{color:var(--muted);display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--gold)}
+#time{flex:1;min-width:200px}
+#status{min-height:3em;color:var(--text)}
+#pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+#pieces button{padding:6px}
+#pieces canvas{width:100%;height:100px;display:block}
+h2{font:600 20px Palatino,Georgia,serif;margin:28px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Pyramida ze 30 kuliček</h1>
+<p>Šest plochých dílků po pěti kuličkách. Úkol: složit z nich čtyřpatrovou pyramidu (16 + 9 + 4 + 1). Existuje jediné řešení, nepočítáme-li jeho otočení a zrcadlové obrazy.</p>
+<canvas id="stage" aria-label="3D model hlavolamu, tažením otáčíte, kolečkem přibližujete"></canvas>
+<div class="bar">
+  <button id="play">▶ Složit</button>
+  <button id="prev">‹ Krok zpět</button>
+  <button id="next">Další krok ›</button>
+  <input id="time" type="range" min="0" max="6" step="0.001" value="0" aria-label="Průběh skládání">
+</div>
+<div class="bar">
+  <label>Rozložit patra <input id="explode" type="range" min="0" max="1.6" step="0.01" value="0"></label>
+  <button id="ghost" aria-pressed="true">Obrys pyramidy</button>
+</div>
+<p id="status" aria-live="polite"></p>
+<h2>Dílky v pořadí skládání</h2>
+<p>Chcete to zkusit sami? Nepouštějte animaci a prohlédněte si jen tvary. Kliknutím na dílek přejdete na krok, kde se pokládá.</p>
+<div id="pieces"></div>
+<p style="margin-top:32px"><a style="color:var(--gold)" href="drevo/">Dřevěná varianta →</a></p>
+</main>
+<script>
+// souřadnice mřížky [X,Y,patro]; pořadí dílků = pořadí skládání (ověřeno: každý jde položit shora)
+const DATA=[
+ [[6,0,0],[4,2,0],[6,2,0],[6,4,0],[6,6,0]],
+ [[0,2,0],[2,2,0],[0,4,0],[2,4,0],[0,6,0]],
+ [[0,0,0],[2,0,0],[4,0,0],[3,1,1],[5,1,1]],
+ [[4,4,0],[1,3,1],[3,3,1],[5,3,1],[4,2,2]],
+ [[2,6,0],[4,6,0],[1,5,1],[3,5,1],[2,4,2]],
+ [[1,1,1],[5,5,1],[2,2,2],[4,4,2],[3,3,3]]];
+const COL=['#c8452f','#e0a526','#4f8f5b','#3977a8','#8a5ca8','#d9d0bd'];
+const NAME=['červený','žlutý','zelený','modrý','fialový','bílý'];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/Math.hypot(...a));
+function quat(m){ // sloupce m[0..2] -> kvaternion
+ const [[a,d,g],[b,e,h],[c,f,i]]=m,t=a+e+i;let s;
+ if(t>0){s=2*Math.sqrt(t+1);return[s/4,(h-f)/s,(c-g)/s,(d-b)/s]}
+ if(a>e&&a>i){s=2*Math.sqrt(1+a-e-i);return[(h-f)/s,s/4,(b+d)/s,(c+g)/s]}
+ if(e>i){s=2*Math.sqrt(1+e-a-i);return[(c-g)/s,(b+d)/s,s/4,(f+h)/s]}
+ s=2*Math.sqrt(1+i-a-e);return[(d-b)/s,(c+g)/s,(f+h)/s,s/4]}
+function turn(q,t,v){ // otočení o zlomek t
+ let [w,x,y,z]=q;if(w<0){w=-w;x=-x;y=-y;z=-z}
+ const s=Math.hypot(x,y,z);if(s<1e-9)return v;
+ const ang=2*Math.atan2(s,w)*t,k=[x/s,y/s,z/s];
+ return add(add(mul(v,Math.cos(ang)),mul(cross(k,v),Math.sin(ang))),mul(k,dot(k,v)*(1-Math.cos(ang))))}
+const PIECES=DATA.map((cells,n)=>{
+ const pts=cells.map(([X,Y,k])=>[X/2-1.5,Y/2-1.5,k*Math.SQRT1_2]);
+ const c=mul(pts.reduce(add),1/5);
+ const e1=norm(sub(pts[1],pts[0]));let nr;
+ for(const p of pts){const x=cross(e1,sub(p,pts[0]));if(Math.hypot(...x)>1e-6){nr=norm(x);break}}
+ if(nr[2]<0)nr=mul(nr,-1);
+ const e2=cross(nr,e1);
+ const loc=pts.map(p=>[dot(sub(p,c),e1),dot(sub(p,c),e2),0]);
+ const a=-Math.PI*.75+n*Math.PI/3;
+ const links=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)if(Math.abs(Math.hypot(...sub(pts[i],pts[j]))-1)<1e-6)links.push([i,j]);
+ return{pts,c,loc,q:quat([e1,e2,nr]),tray:[Math.cos(a)*4,Math.sin(a)*4,0],links,cells}});
+const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>add(a,mul(sub(b,a),t));
+function positions(p,t){ // t: 0 = vedle pyramidy, 1 = na místě
+ if(t>=1)return p.pts;
+ const above=add(p.c,[0,0,3.4]);
+ if(t<=0)return p.loc.map(v=>add(p.tray,v));
+ if(t<.65){const u=ease(t/.65),c=mix(p.tray,above,u);c[2]+=Math.sin(Math.PI*u)*.4;return p.loc.map(v=>add(c,turn(p.q,u,v)))}
+ const u=ease((t-.65)/.35);return p.pts.map(v=>add(v,[0,0,3.4*(1-u)]))}
+
+const cv=document.getElementById('stage'),g=cv.getContext('2d');
+let yaw=.6,pitch=.55,zoom=1,time=0,playing=false,ghost=true,explode=0,W,H;
+function project(p,scale,cx,cy){
+ const x=p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw),y=p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw),z=p[2]-.8;
+ const depth=y*Math.cos(pitch)-z*Math.sin(pitch),up=y*Math.sin(pitch)+z*Math.cos(pitch);
+ const f=18/(18+depth);return{x:cx+x*scale*f,y:cy-up*scale*f,d:depth,r:.48*scale*f}}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);return'rgb('+[16,8,0].map(s=>{const v=n>>s&255;return Math.round(f<0?v*(1+f):v+(255-v)*f)}).join()+')'}
+function ball(ctx,p,col){
+ const gr=ctx.createRadialGradient(p.x-p.r*.35,p.y-p.r*.4,p.r*.05,p.x,p.y,p.r);
+ gr.addColorStop(0,shade(col,.65));gr.addColorStop(.25,shade(col,.15));gr.addColorStop(.7,col);gr.addColorStop(1,shade(col,-.6));
+ ctx.fillStyle=gr;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+function draw(){
+ g.clearRect(0,0,W,H);
+ const scale=Math.min(W/12.4,H/9.6)*zoom,cx=W/2,cy=H*.55,pr=v=>project(v,scale,cx,cy);
+ const lift=v=>[v[0],v[1],v[2]*(1+explode)];
+ const items=[],shadows=[];
+ PIECES.forEach((p,n)=>{
+  const t=Math.min(1,Math.max(0,time-n));
+  const pos=positions(p,t).map(v=>t>0?lift(v):v);
+  pos.forEach(v=>{const s=pr([v[0],v[1],-.5]);shadows.push(s);items.push({p:pr(v),col:COL[n]})});
+  for(const[i,j]of p.links){const a=pr(pos[i]),b=pr(pos[j]);items.push({line:[a,b],d:Math.max(a.d,b.d)+.01,col:COL[n]})}
+ });
+ g.fillStyle='rgba(0,0,0,.16)';
+ for(const s of shadows){g.beginPath();g.ellipse(s.x,s.y,s.r*1.05,s.r*1.05*Math.max(.15,Math.sin(pitch)),0,0,7);g.fill()}
+ items.sort((a,b)=>(b.p?b.p.d:b.d)-(a.p?a.p.d:a.d));
+ for(const it of items){
+  if(it.p)ball(g,it.p,it.col);
+  else{const[a,b]=it.line;g.strokeStyle=shade(it.col,-.25);g.lineWidth=(a.r+b.r)*.42;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+ }
+ if(ghost){
+  const h=3*Math.SQRT1_2*(1+explode);
+  const base=[[-2,-2,-.5],[2,-2,-.5],[2,2,-.5],[-2,2,-.5]].map(pr),top=pr([0,0,h+.75]);
+  g.strokeStyle='rgba(217,164,65,.45)';g.lineWidth=1;g.setLineDash([5,5]);g.beginPath();
+  base.forEach((b,i)=>{const c=base[(i+1)%4];g.moveTo(b.x,b.y);g.lineTo(c.x,c.y);g.moveTo(b.x,b.y);g.lineTo(top.x,top.y)});
+  g.stroke();g.setLineDash([])}
+}
+const $=id=>document.getElementById(id);
+function thumbs(){
+ [...$('pieces').children].forEach((el,n)=>{
+  const c=el.querySelector('canvas'),x=c.getContext('2d'),w=c.width=c.clientWidth*2,h=c.height=200;
+  const p=PIECES[n],xs=p.loc.map(v=>v[0]),ys=p.loc.map(v=>v[1]);
+  const mx=(Math.max(...xs)+Math.min(...xs))/2,my=(Math.max(...ys)+Math.min(...ys))/2;
+  const s=Math.min(w/(Math.max(...xs)-Math.min(...xs)+1.3),h/(Math.max(...ys)-Math.min(...ys)+1.3));
+  const q=p.loc.map(v=>({x:w/2+(v[0]-mx)*s,y:h/2-(v[1]-my)*s,r:s/2}));
+  x.strokeStyle=shade(COL[n],-.25);x.lineWidth=s*.42;
+  for(const[i,j]of p.links){x.beginPath();x.moveTo(q[i].x,q[i].y);x.lineTo(q[j].x,q[j].y);x.stroke()}
+  q.forEach(b=>ball(x,b,COL[n]))})}
+PIECES.forEach((p,n)=>{
+ const b=document.createElement('button');b.innerHTML='<canvas></canvas>'+(n+1)+'. '+NAME[n];
+ b.onclick=()=>{stop();time=n;goal=n+1;playing=true;label();cv.scrollIntoView({behavior:'smooth',block:'center'})};
+ $('pieces').append(b)});
+function status(){
+ const n=Math.min(5,Math.floor(time)),t=time-n;
+ const floors=[...new Set(PIECES[n].cells.map(c=>c[2]+1))].sort().join(', ');
+ $('status').textContent=time===0?'Všech šest dílků leží kolem. Stiskněte „Složit“.':
+  time>=6?'Hotovo: pyramida 16 + 9 + 4 + 1 = 30 kuliček.':
+  t===0?'Položeno '+n+' z 6 dílků.':
+  'Krok '+(n+1)+' z 6: '+NAME[n]+' dílek — '+(t<.65?'natočit do správné roviny':'spustit svisle dolů')+' (zasahuje do pater '+floors+').'}
+let goal=6,last=0;
+function label(){$('play').textContent=playing?'❚❚ Pauza':time>=6?'↺ Znovu':'▶ Složit'}
+function stop(){playing=false;label()}
+function update(){$('time').value=time;status();draw()}
+$('play').onclick=()=>{if(playing)return stop();if(time>=6)time=0;goal=6;playing=true;label()};
+$('next').onclick=()=>{goal=Math.min(6,Math.floor(time+1e-9)+1);playing=true;label()};
+$('prev').onclick=()=>{stop();time=Math.max(0,Math.ceil(time-1e-9)-1);label();update()};
+$('time').oninput=e=>{stop();time=+e.target.value;label();update()};
+$('explode').oninput=e=>{explode=+e.target.value;draw()};
+$('ghost').onclick=e=>{ghost=!ghost;e.target.setAttribute('aria-pressed',ghost);draw()};
+let drag=null;
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.min(1.55,Math.max(.05,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];draw()};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2.5,Math.max(.6,zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false});
+function resize(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);draw();thumbs()}
+addEventListener('resize',resize);
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(playing){time=Math.min(goal,time+dt/2.2);if(time>=goal)playing=false,label();update()}
+ requestAnimationFrame(frame)}
+resize();update();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

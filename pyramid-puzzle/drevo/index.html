@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Dřevěná pyramida — tichý hlavolam</title>
+<meta name="description" content="Dřevěný hlavolam k rozjímání: šest dílků, třicet perel, jedna pyramida.">
+<style>
+:root{--bg:#120c07;--line:#5a4026;--text:#f4e6cc;--muted:#c3a983;--gold:#e2b866}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:17px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-align:center;
+ background:radial-gradient(90% 55% at 50% 0,#4a2f17 0,#1f140b 55%,var(--bg) 100%) fixed var(--bg)}
+main{max-width:920px;margin:0 auto;padding:36px 16px 64px}
+h1{font-weight:400;font-size:clamp(30px,6.5vw,50px);letter-spacing:.06em;line-height:1.15;margin:0}
+h1+p{font-style:italic}
+.orn{color:var(--gold);letter-spacing:.8em;padding-left:.8em;opacity:.8}
+p{color:var(--muted);margin:8px auto;max-width:60ch}
+#stage{display:block;width:100%;height:min(74vh,640px);border-radius:24px;border:1px solid var(--line);cursor:grab;touch-action:none;margin-top:18px;
+ background:radial-gradient(75% 65% at 50% 45%,#6b4522 0,#2a1a0d 60%,#140d07 100%);box-shadow:0 30px 70px #0009,inset 0 0 80px #000a}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;align-items:center;margin-top:14px}
+button{background:linear-gradient(#4a301a,#2d1d10);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 20px;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 14px #e2b86644}
+label{color:var(--muted);display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--gold)}
+#time{flex:1;min-width:200px}
+#status{min-height:3.4em;color:var(--gold);font-style:italic;font-size:19px}
+#pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px}
+#pieces button{padding:10px 6px;border-radius:18px}
+#pieces canvas{width:100%;height:100px;display:block}
+h2{font-weight:400;font-size:26px;letter-spacing:.05em;margin:40px 0 0}
+</style>
+</head>
+<body>
+<main>
+<div class="orn" aria-hidden="true">✦ ✦ ✦</div>
+<h1>Dřevěná pyramida</h1>
+<p>Šest dřev, třicet perel, jedna cesta vzhůru. Existuje jediné řešení (nepočítáme-li otočení a zrcadlení). Nespěchejte, nadechněte se a skládejte od země k vrcholu.</p>
+<canvas id="stage" aria-label="3D model hlavolamu, tažením otáčíte, kolečkem přibližujete"></canvas>
+<div class="bar">
+  <button id="play">▶ Složit</button>
+  <button id="prev">‹ Krok zpět</button>
+  <button id="next">Další krok ›</button>
+  <input id="time" type="range" min="0" max="6" step="0.001" value="0" aria-label="Průběh skládání">
+</div>
+<div class="bar">
+  <label>Rozložit patra <input id="explode" type="range" min="0" max="1.6" step="0.01" value="0"></label>
+  <button id="ghost" aria-pressed="false">Obrys pyramidy</button>
+  <button id="sound" aria-pressed="false">Zvuk mísy</button>
+</div>
+<p id="status" aria-live="polite"></p>
+<h2>Šest dřev</h2>
+<p>Chcete to zkusit sami? Nepouštějte animaci a prohlédněte si jen tvary. Kliknutím na dílek přejdete na krok, kde se pokládá.</p>
+<div id="pieces"></div>
+<p style="margin-top:32px"><a style="color:var(--gold)" href="../">← Barevná varianta</a></p>
+</main>
+<script>
+// souřadnice mřížky [X,Y,patro]; pořadí dílků = pořadí skládání (ověřeno: každý jde položit shora)
+const DATA=[
+ [[6,0,0],[4,2,0],[6,2,0],[6,4,0],[6,6,0]],
+ [[0,2,0],[2,2,0],[0,4,0],[2,4,0],[0,6,0]],
+ [[0,0,0],[2,0,0],[4,0,0],[3,1,1],[5,1,1]],
+ [[4,4,0],[1,3,1],[3,3,1],[5,3,1],[4,2,2]],
+ [[2,6,0],[4,6,0],[1,5,1],[3,5,1],[2,4,2]],
+ [[1,1,1],[5,5,1],[2,2,2],[4,4,2],[3,3,3]]];
+// [světlé léto, tmavé léto] pro každý dílek
+const WOOD=[[[160,70,42],[92,32,20]],[[232,198,142],[188,142,88]],[[120,78,46],[52,30,17]],[[198,112,60],[132,62,30]],[[66,46,36],[22,14,11]],[[196,154,92],[128,90,48]]];
+const COL=['#6e2c1c','#b18a58','#4a2e1b','#874522','#2a1c15','#8a6638'];
+const NAME=['mahagon','javor','ořech','třešeň','eben','dub']
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/Math.hypot(...a));
+function quat(m){ // sloupce m[0..2] -> kvaternion
+ const [[a,d,g],[b,e,h],[c,f,i]]=m,t=a+e+i;let s;
+ if(t>0){s=2*Math.sqrt(t+1);return[s/4,(h-f)/s,(c-g)/s,(d-b)/s]}
+ if(a>e&&a>i){s=2*Math.sqrt(1+a-e-i);return[(h-f)/s,s/4,(b+d)/s,(c+g)/s]}
+ if(e>i){s=2*Math.sqrt(1+e-a-i);return[(c-g)/s,(b+d)/s,s/4,(f+h)/s]}
+ s=2*Math.sqrt(1+i-a-e);return[(d-b)/s,(c+g)/s,(f+h)/s,s/4]}
+function turn(q,t,v){ // otočení o zlomek t
+ let [w,x,y,z]=q;if(w<0){w=-w;x=-x;y=-y;z=-z}
+ const s=Math.hypot(x,y,z);if(s<1e-9)return v;
+ const ang=2*Math.atan2(s,w)*t,k=[x/s,y/s,z/s];
+ return add(add(mul(v,Math.cos(ang)),mul(cross(k,v),Math.sin(ang))),mul(k,dot(k,v)*(1-Math.cos(ang))))}
+const PIECES=DATA.map((cells,n)=>{
+ const pts=cells.map(([X,Y,k])=>[X/2-1.5,Y/2-1.5,k*Math.SQRT1_2]);
+ const c=mul(pts.reduce(add),1/5);
+ const e1=norm(sub(pts[1],pts[0]));let nr;
+ for(const p of pts){const x=cross(e1,sub(p,pts[0]));if(Math.hypot(...x)>1e-6){nr=norm(x);break}}
+ if(nr[2]<0)nr=mul(nr,-1);
+ const e2=cross(nr,e1);
+ const loc=pts.map(p=>[dot(sub(p,c),e1),dot(sub(p,c),e2),0]);
+ const a=-Math.PI*.75+n*Math.PI/3;
+ const links=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)if(Math.abs(Math.hypot(...sub(pts[i],pts[j]))-1)<1e-6)links.push([i,j]);
+ return{pts,c,loc,q:quat([e1,e2,nr]),tray:[Math.cos(a)*4,Math.sin(a)*4,0],links,cells}});
+const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>add(a,mul(sub(b,a),t));
+function positions(p,t){ // t: 0 = vedle pyramidy, 1 = na místě
+ if(t>=1)return p.pts;
+ const above=add(p.c,[0,0,3.4]);
+ if(t<=0)return p.loc.map(v=>add(p.tray,v));
+ if(t<.65){const u=ease(t/.65),c=mix(p.tray,above,u);c[2]+=Math.sin(Math.PI*u)*.4;return p.loc.map(v=>add(c,turn(p.q,u,v)))}
+ const u=ease((t-.65)/.35);return p.pts.map(v=>add(v,[0,0,3.4*(1-u)]))}
+
+const cv=document.getElementById('stage'),g=cv.getContext('2d');
+let yaw=.6,pitch=.55,zoom=1,time=0,playing=false,ghost=false,explode=0,W,H;
+function project(p,scale,cx,cy){
+ const x=p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw),y=p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw),z=p[2]-.8;
+ const depth=y*Math.cos(pitch)-z*Math.sin(pitch),up=y*Math.sin(pitch)+z*Math.cos(pitch);
+ const f=18/(18+depth);return{x:cx+x*scale*f,y:cy-up*scale*f,d:depth,r:.48*scale*f}}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);return'rgb('+[16,8,0].map(s=>{const v=n>>s&255;return Math.round(f<0?v*(1+f):v+(255-v)*f)}).join()+')'}
+// kulička: léta se počítají v prostoru dřeva, světlo je zapečené
+let seed=5;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+function sprite([light,dark]){
+ const N=192,c=document.createElement('canvas');c.width=c.height=N;
+ const x=c.getContext('2d'),img=x.createImageData(N,N),d=img.data;
+ const ax=norm([rnd()-.5,rnd()-.5,rnd()-.5]),u=norm(cross(ax,[.3,.9,.2])),v=cross(ax,u);
+ const ou=1.1+rnd()*.8,ph=rnd()*9,L=norm([-.5,.65,.6]),Hh=norm(add(L,[0,0,1]));
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const nx=(i+.5)/N*2-1,ny=1-(j+.5)/N*2,rr=nx*nx+ny*ny;if(rr>1)continue;
+  const n=[nx,ny,Math.sqrt(1-rr)],a=dot(n,ax),b=dot(n,u),e=dot(n,v);
+  const wob=.09*Math.sin(a*3.1+ph)+.05*Math.sin(b*7+a*5)+.025*Math.sin(e*17+ph);
+  const ring=(Math.hypot(b+ou,e*.8)+wob)*5.5,f=ring-Math.floor(ring);
+  const late=Math.pow(f,3)*(f>.93?(1-f)/.07:1);
+  const pore=Math.sin(b*95+Math.sin(a*9)*3)*Math.sin(e*83+a*4)*.055;
+  const diff=Math.max(0,dot(n,L)),spec=Math.pow(Math.max(0,dot(n,Hh)),38)*.5;
+  const lit=.3+.82*diff+pore,rim=Math.pow(1-n[2],3)*.28,k=(j*N+i)*4;
+  [255,232,196].forEach((w,t)=>d[k+t]=(light[t]+(dark[t]-light[t])*late)*lit*(.8+.2*w/255)+w*(spec+rim*(nx>0?1:.2)));
+  d[k+3]=255*Math.min(1,(1-Math.sqrt(rr))*N/3)}
+ x.putImageData(img,0,0);return c}
+const SPR=WOOD.map(w=>[0,1,2,3,4].map(()=>sprite(w)));
+function ball(ctx,p,s){ctx.drawImage(s,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+// kulatý podstavec s vyrytým květem života
+const ring=(cx,cy,r,z,pr)=>Array.from({length:73},(_,i)=>pr([cx+r*Math.cos(i*Math.PI/36),cy+r*Math.sin(i*Math.PI/36),z]));
+function path(pts){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y))}
+function board(pr){
+ path(ring(0,0,5.7,-.9,pr));g.fillStyle='#1c1008';g.shadowColor='#000b';g.shadowBlur=40;g.fill();g.shadowBlur=0;
+ const top=ring(0,0,5.7,-.5,pr),xs=top.map(p=>p.x);
+ const gr=g.createLinearGradient(Math.min(...xs),0,Math.max(...xs),0);
+ ['#4a2b15','#80502a','#6a4021','#8a5a30','#3f2412'].forEach((c,i)=>gr.addColorStop(i/4,c));
+ path(top);g.fillStyle=gr;g.fill();
+ g.save();g.clip();g.lineWidth=1;
+ for(let i=1;i<34;i++){path(ring(-7,2.5,i*.42+.07*Math.sin(i*5),-.5,pr));g.strokeStyle='rgba(40,18,5,'+(.12+.1*(i%3))+')';g.stroke()}
+ g.restore();
+ g.strokeStyle='rgba(238,200,125,.34)';g.lineWidth=1.2;
+ const R=1.55,cs=[[0,0]];
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;cs.push([R*Math.cos(a),R*Math.sin(a)],[2*R*Math.cos(a),2*R*Math.sin(a)],[Math.sqrt(3)*R*Math.cos(a+Math.PI/6),Math.sqrt(3)*R*Math.sin(a+Math.PI/6)])}
+ for(const[x,y]of cs){path(ring(x,y,R,-.5,pr));g.stroke()}
+ for(const r of[4.75,4.95,5.45]){path(ring(0,0,r,-.5,pr));g.stroke()}
+}
+function draw(){
+ g.clearRect(0,0,W,H);
+ const scale=Math.min(W/12.4,H/9.6)*zoom,cx=W/2,cy=H*.47,pr=v=>project(v,scale,cx,cy);
+ const lift=v=>[v[0],v[1],v[2]*(1+explode)];
+ const items=[],shadows=[];
+ board(pr);
+ PIECES.forEach((p,n)=>{
+  const t=Math.min(1,Math.max(0,time-n));
+  const pos=positions(p,t).map(v=>t>0?lift(v):v);
+  pos.forEach((v,i)=>{shadows.push(pr([v[0]+.12,v[1]-.08,-.5]));items.push({p:pr(v),img:SPR[n][i]})});
+  for(const[i,j]of p.links){const a=pr(pos[i]),b=pr(pos[j]);items.push({line:[a,b],d:Math.max(a.d,b.d)+.01,col:COL[n]})}
+ });
+ g.fillStyle='rgba(20,8,0,.22)';
+ for(const s of shadows){g.beginPath();g.ellipse(s.x,s.y,s.r*1.05,s.r*1.05*Math.max(.15,Math.sin(pitch)),0,0,7);g.fill()}
+ items.sort((a,b)=>(b.p?b.p.d:b.d)-(a.p?a.p.d:a.d));
+ for(const it of items){
+  if(it.p)ball(g,it.p,it.img);
+  else{const[a,b]=it.line;g.strokeStyle=shade(it.col,-.25);g.lineWidth=(a.r+b.r)*.42;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+ }
+ if(ghost){
+  const h=3*Math.SQRT1_2*(1+explode);
+  const base=[[-2,-2,-.5],[2,-2,-.5],[2,2,-.5],[-2,2,-.5]].map(pr),top=pr([0,0,h+.75]);
+  g.strokeStyle='rgba(217,164,65,.45)';g.lineWidth=1;g.setLineDash([5,5]);g.beginPath();
+  base.forEach((b,i)=>{const c=base[(i+1)%4];g.moveTo(b.x,b.y);g.lineTo(c.x,c.y);g.moveTo(b.x,b.y);g.lineTo(top.x,top.y)});
+  g.stroke();g.setLineDash([])}
+}
+const $=id=>document.getElementById(id);
+function thumbs(){
+ [...$('pieces').children].forEach((el,n)=>{
+  const c=el.querySelector('canvas'),x=c.getContext('2d'),w=c.width=c.clientWidth*2,h=c.height=200;
+  const p=PIECES[n],xs=p.loc.map(v=>v[0]),ys=p.loc.map(v=>v[1]);
+  const mx=(Math.max(...xs)+Math.min(...xs))/2,my=(Math.max(...ys)+Math.min(...ys))/2;
+  const s=Math.min(w/(Math.max(...xs)-Math.min(...xs)+1.3),h/(Math.max(...ys)-Math.min(...ys)+1.3));
+  const q=p.loc.map(v=>({x:w/2+(v[0]-mx)*s,y:h/2-(v[1]-my)*s,r:s/2}));
+  x.strokeStyle=shade(COL[n],-.25);x.lineWidth=s*.42;
+  for(const[i,j]of p.links){x.beginPath();x.moveTo(q[i].x,q[i].y);x.lineTo(q[j].x,q[j].y);x.stroke()}
+  q.forEach((b,i)=>ball(x,b,SPR[n][i]))})}
+PIECES.forEach((p,n)=>{
+ const b=document.createElement('button');b.innerHTML='<canvas></canvas>'+(n+1)+'. '+NAME[n];
+ b.onclick=()=>{stop();time=n;goal=n+1;playing=true;label();cv.scrollIntoView({behavior:'smooth',block:'center'})};
+ $('pieces').append(b)});
+function status(){
+ const n=Math.min(5,Math.floor(time)),t=time-n;
+ const floors=[...new Set(PIECES[n].cells.map(c=>c[2]+1))].sort().join(', ');
+ $('status').textContent=time===0?'Šest dřev čeká v kruhu. Nadechněte se a stiskněte „Složit“.':
+  time>=6?'Celek je víc než jeho díly. 16 + 9 + 4 + 1 = 30.':
+  t===0?'Usazeno '+n+' z 6. Výdech.':
+  'Krok '+(n+1)+' z 6: '+NAME[n]+' — '+(t<.65?'zvednout a natočit':'zvolna spustit shora')+' (patra '+floors+')'}
+let goal=6,last=0;
+function label(){$('play').textContent=playing?'❚❚ Pauza':time>=6?'↺ Znovu':'▶ Složit'}
+function stop(){playing=false;label()}
+function update(){$('time').value=time;status();draw()}
+$('play').onclick=()=>{if(playing)return stop();if(time>=6)time=0;goal=6;playing=true;label()};
+$('next').onclick=()=>{goal=Math.min(6,Math.floor(time+1e-9)+1);playing=true;label()};
+$('prev').onclick=()=>{stop();time=Math.max(0,Math.ceil(time-1e-9)-1);label();update()};
+$('time').oninput=e=>{stop();time=+e.target.value;label();update()};
+$('explode').oninput=e=>{explode=+e.target.value;draw()};
+$('ghost').onclick=e=>{ghost=!ghost;e.target.setAttribute('aria-pressed',ghost);draw()};
+let drag=null;
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.min(1.55,Math.max(.05,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];draw()};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2.5,Math.max(.6,zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false});
+function resize(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);draw();thumbs()}
+addEventListener('resize',resize);
+let ac=null,sound=false;
+function bowl(n){const f=[196,220,247,294,330,392][n],t=ac.currentTime;
+ [[1,.16],[2.76,.05],[5.4,.02],[1.004,.1]].forEach(([m,a])=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f*m;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(a,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+4.5/Math.sqrt(m));
+  o.connect(v).connect(ac.destination);o.start(t);o.stop(t+5)})}
+$('sound').onclick=e=>{sound=!sound;e.target.setAttribute('aria-pressed',sound);if(sound){ac=ac||new AudioContext();ac.resume();bowl(0)}};
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(playing){const before=Math.floor(time);time=Math.min(goal,time+dt/3.4);if(sound&&Math.floor(time)>before)bowl(before);if(time>=goal)playing=false,label();update()}
+ requestAnimationFrame(frame)}
+resize();update();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
