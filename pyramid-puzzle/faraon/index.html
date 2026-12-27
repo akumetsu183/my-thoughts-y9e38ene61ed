@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Faraonova pyramida — dřevěný hlavolam ze 17 dílů</title>
-<meta name="description" content="3D dřevěný hlavolam: 17 dílů z 364 kostek, zásuvné zámky, vyřezávané znaky a zlatý vrchol.">
+<title>Faraonova pyramida — dřevěný hlavolam ze 34 dílů</title>
+<meta name="description" content="3D dřevěný hlavolam: 34 dílů z 560 kostek, zásuvné zámky, vypalované reliéfní znaky a zlatý vrchol.">
 <style>
 :root{--line:#6b4c2a;--text:#f6e8cc;--muted:#cbb08a;--gold:#e8bd62}
 *{box-sizing:border-box}
@@ -32,7 +32,7 @@ a{color:var(--gold)}
 <body>
 <main>
 <h1>Faraonova pyramida</h1>
-<p><i>Sedmnáct dílů, 364 kostek. Některé se pokládají shora, jiné se zasouvají ze stran a zamykají sousedy. Zlatý vrchol přijde nakonec.</i></p>
+<p><i>Třicet čtyři díly, pět set šedesát kostek. Některé se pokládají shora, jiné se zasouvají ze stran a zamykají sousedy. Zlatý vrchol přijde nakonec.</i></p>
 <canvas id="stage" aria-label="3D model dřevěné pyramidy; tažením otáčíte, kolečkem přibližujete"></canvas>
 <div class="bar">
   <button id="play">▶ Složit</button>
@@ -53,8 +53,8 @@ a{color:var(--gold)}
 </main>
 <script>
 'use strict';
-const DATA=[[0,[[-4,-2,0],[-3,-4,0],[-3,-3,0],[-3,-2,0],[-3,-1,0],[-3,0,0],[-3,1,0],[-2,-1,0],[-2,0,0],[-2,1,0],[-3,0,1],[-3,1,1],[-3,2,1],[-4,2,2],[-3,1,2],[-3,2,2],[-3,-3,3],[-3,-2,3],[-3,-1,3],[-3,0,3],[-3,1,3],[-3,2,3]]],[3,[[-1,1,3],[-1,2,3],[-1,1,2],[-1,2,2],[-1,3,2],[-2,3,2],[-1,3,1],[-1,4,1],[-2,2,3],[-1,4,0],[-1,5,0],[-1,3,0],[-2,5,0],[0,4,0],[0,5,0],[0,3,0],[1,3,0],[1,4,0],[1,5,0],[-3,3,2],[-3,5,0],[-4,5,0]]],[2,[[-4,0,2],[-4,-1,2],[-4,-2,2],[-4,-3,2],[-4,-3,1],[-5,-3,1],[-4,-4,2],[-4,-4,1],[-5,-4,1],[-4,-4,0],[-5,-4,0],[-6,-4,0],[-5,-3,0],[-6,-3,0],[-4,-3,0],[-4,-5,1],[-5,-5,1],[-4,-5,0],[-5,-5,0],[-6,-5,0],[-4,-6,0],[-5,-6,0],[-6,-6,0]]],[1,[[2,1,1],[2,2,1],[2,3,1],[2,2,0],[5,2,0],[2,1,0],[3,1,0],[4,1,0],[5,1,0],[5,3,0],[5,4,0],[5,5,0],[1,2,0],[1,1,0],[0,1,0],[0,2,0],[0,0,0],[-1,1,0],[-1,0,0],[-1,2,0],[-1,1,1],[-1,0,1],[-1,2,1],[-1,-1,0]]],[0,[[3,-5,1],[3,-5,0],[3,-4,0],[4,-5,1],[4,-5,0],[4,-6,0],[3,-6,0],[2,-5,0],[2,-6,0],[2,-4,0],[2,-3,0],[5,-6,0],[5,-5,0],[1,-6,0],[0,-6,0],[0,-5,0],[0,-4,0],[0,-3,0],[0,-3,1],[0,-3,2],[0,-3,3],[0,-2,0],[0,-1,0],[0,-1,1]]],[4,[[-2,2,1],[-2,1,1],[-2,0,1],[-2,-1,1],[-2,-2,1],[-2,-4,1],[-2,-5,1],[-2,-4,0],[-2,-5,0],[-2,-6,0],[-2,-2,0],[-2,-3,0],[-1,-3,0],[-1,-4,0],[-1,-5,0],[-1,-6,0],[-3,-5,0],[-3,-6,0]]],[2,[[-2,3,1],[-3,3,1],[-4,3,1],[-5,3,1],[-4,4,1],[-5,4,1],[-3,4,1],[-2,4,1],[-2,3,0],[-3,3,0],[-4,3,0],[-5,3,0],[-6,3,0],[-4,4,0],[-5,4,0],[-6,4,0],[-2,4,0],[-3,4,0],[-3,2,0],[-4,2,0],[-2,2,0],[-4,3,2],[-6,5,0],[-5,5,0]]],[0,[[2,2,3],[2,1,3],[2,0,3],[2,-1,3],[1,0,3],[1,-1,3],[0,0,3],[0,-1,3],[2,-2,3],[1,-2,3],[1,-2,2],[2,-2,2],[2,-2,1],[1,-2,1],[3,-2,2],[2,-2,0],[1,-2,0],[2,-1,0],[1,-1,0]]],[3,[[3,1,2],[3,2,2],[3,3,2],[2,1,2],[3,3,1],[3,4,1],[4,4,1],[3,3,0],[3,4,0],[3,5,0],[4,3,1],[4,3,0],[4,4,0],[4,5,0],[3,2,1],[4,2,1],[2,5,0],[3,2,0],[4,2,0],[2,3,0],[2,4,0],[2,4,1]]],[1,[[4,-3,1],[4,-3,0],[5,-3,0],[5,-2,0],[4,-2,1],[4,-2,0],[3,-2,1],[3,-3,1],[3,-4,1],[4,-4,1],[3,-3,0],[3,-2,0],[3,-1,0],[4,-1,0],[5,-1,0],[3,-4,2],[4,-4,0],[5,-4,0],[3,-3,2]]],[4,[[-2,2,2],[-2,1,2],[-2,0,2],[-2,-4,2],[-3,0,2],[-3,-1,2],[-3,-2,2],[-3,-3,2],[-3,-4,2],[-1,0,2],[-2,1,3],[-2,0,3],[-1,0,3],[-3,-1,1],[-3,-2,1],[-3,-3,1],[-3,-4,1],[-3,-5,1]]],[0,[[0,-4,1],[0,-4,2],[1,-4,2],[1,-4,1],[-1,-4,1],[-1,-4,2],[1,-5,1],[0,-5,1],[1,-4,0],[1,-5,0],[-1,-5,1],[2,-4,1],[2,-4,2],[2,-5,1],[1,-3,0],[1,-3,1],[1,-3,2],[1,-3,3],[2,-3,1],[2,-3,2],[2,-3,3]]],[3,[[0,2,2],[0,3,2],[1,2,2],[1,3,2],[0,2,3],[1,2,3],[1,2,1],[1,3,1],[1,4,1],[0,3,1],[0,4,1],[1,1,2],[0,2,1],[0,1,2],[1,1,3],[1,1,1],[0,1,1],[0,1,3],[2,2,2],[2,3,2]]],[2,[[-5,1,1],[-5,2,1],[-4,1,1],[-4,2,1],[-4,0,1],[-5,0,1],[-5,-1,1],[-4,-1,1],[-5,-1,0],[-6,-1,0],[-5,0,0],[-6,0,0],[-4,-2,1],[-5,-2,1],[-4,0,0],[-4,1,2],[-4,1,0],[-5,1,0],[-6,1,0],[-4,-1,0],[-5,-2,0],[-6,-2,0],[-5,2,0],[-6,2,0]]],[0,[[-1,-2,3],[-2,-2,3],[-2,-2,2],[-1,-1,3],[-2,-1,3],[-1,-2,2],[-1,-3,2],[-1,-3,3],[-2,-3,2],[-2,-3,3],[-1,-1,2],[-2,-1,2],[-1,-2,1],[-1,-3,1],[-1,-2,0],[-1,-1,1],[-2,-3,1],[0,-2,1],[0,-2,2],[0,-2,3]]],[1,[[1,0,2],[2,0,2],[3,0,2],[0,0,2],[1,0,1],[2,0,1],[3,0,1],[4,0,1],[1,0,0],[2,0,0],[3,0,0],[4,0,0],[5,0,0],[0,0,1],[4,1,1],[0,-1,2],[1,-1,2],[2,-1,2],[3,-1,2],[1,-1,1],[2,-1,1],[3,-1,1],[4,-1,1],[3,1,1]]],[0,[[-2,-2,4],[-2,-1,4],[-2,0,4],[-2,1,4],[-1,-2,4],[-1,-1,4],[-1,0,4],[-1,1,4],[0,-2,4],[0,-1,4],[0,0,4],[0,1,4],[1,-2,4],[1,-1,4],[1,0,4],[1,1,4],[-1,-1,5],[-1,0,5],[0,-1,5],[0,0,5]]]]; // [směr zasunutí, kostky]; pořadí = pořadí skládání
-const N=DATA.length,A=6,DIR=[[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
+const DATA=[[0,[[-2,1,0],[-2,2,0],[-1,0,0],[-1,1,0],[0,0,0],[0,1,0],[1,0,0],[1,1,0],[2,-1,0],[2,0,0],[3,-1,0],[-4,2,1],[-3,2,1],[-2,2,1],[-1,2,1],[-1,3,1]]],[3,[[-5,1,0],[-6,1,0],[-6,2,0],[-7,2,0],[-7,3,0],[-7,4,0],[-7,5,0],[-7,6,0],[-4,1,0],[-4,2,0],[-3,1,0],[-3,2,0],[-3,3,0],[-3,3,1]]],[2,[[6,-3,0],[5,-3,0],[4,-3,0],[3,-3,0],[2,-3,0],[1,-3,0],[1,-2,0],[0,-2,0],[1,-1,0],[0,-1,0],[-1,-1,0],[1,-1,1],[4,-3,1],[3,-3,1],[2,-3,1],[1,-3,1],[5,-3,1],[2,-4,0],[1,-4,0]]],[1,[[4,6,0],[5,6,0],[6,6,0],[5,5,0],[6,5,0],[4,5,0],[6,4,0],[6,3,0],[6,2,0],[6,1,0],[5,1,0],[5,1,1],[4,1,1],[4,1,0],[3,1,0],[2,1,0],[2,2,0],[2,3,0]]],[0,[[-3,-3,0],[-3,-4,0],[-4,-3,0],[-4,-4,0],[-3,-2,0],[-2,-3,0],[-2,-4,0],[-4,-2,0],[-2,-2,0],[-1,-4,0],[-1,-3,0],[-1,-2,0],[-1,-2,1],[-1,-2,2],[-5,-4,0],[0,-4,0],[0,-4,1],[0,-3,0]]],[4,[[3,-5,1],[3,-6,1],[3,-6,0],[3,-7,0],[2,-5,1],[2,-6,1],[4,-7,0],[5,-7,0],[4,-6,1],[4,-5,1],[1,-5,1],[2,-7,0],[1,-7,0],[6,-7,0],[5,-6,1],[5,-5,1],[0,-5,1]]],[2,[[-2,-7,0],[-3,-7,0],[-2,-6,0],[-3,-6,0],[-1,-6,0],[-1,-7,0],[-3,-5,0],[-2,-5,0],[0,-6,0],[0,-7,0],[1,-6,0],[0,-6,1],[1,-6,1],[2,-6,0]]],[0,[[-6,-5,1],[-6,-5,0],[-7,-5,0],[-6,-4,1],[-6,-4,0],[-7,-4,0],[-6,-6,1],[-6,-6,0],[-7,-6,0],[-6,-3,0],[-6,-3,1],[-7,-3,0],[-6,-2,1],[-6,-2,0],[-6,-7,0],[-7,-7,0],[-5,-2,0],[-5,-3,0]]],[3,[[0,6,0],[0,5,0],[0,4,0],[0,3,0],[-1,3,0],[1,3,0],[1,4,0],[1,5,0],[1,6,0],[-1,2,0],[0,2,0],[2,4,0],[1,2,0]]],[1,[[-1,-5,0],[0,-5,0],[1,-5,0],[2,-5,0],[3,-5,0],[4,-5,0],[5,-5,0],[6,-5,0],[5,-4,0],[6,-4,0],[4,-4,0],[3,-4,0],[4,-6,0],[5,-6,0],[6,-6,0]]],[4,[[-4,-1,3],[-4,-2,3],[-4,-3,3],[-4,-4,3],[-4,-2,2],[-3,-1,3],[-3,-3,3],[-3,-4,3],[-4,-2,1],[-4,-3,1],[-3,-3,4],[-3,-2,1],[-2,-2,1],[-2,-3,1],[-2,-4,1],[-1,-3,1],[-1,-4,1],[-1,-5,1],[-1,-6,1]]],[0,[[1,0,4],[2,0,4],[2,1,4],[2,2,4],[1,1,4],[1,2,4],[0,1,4],[0,2,4],[-1,2,4],[-1,1,4],[-2,1,4],[-2,0,4],[-3,0,4],[-3,1,4],[-3,-1,4]]],[3,[[3,-1,2],[2,-1,2],[2,0,2],[2,0,1],[2,1,1],[2,2,1],[2,5,1],[3,1,1],[3,2,1],[3,5,1],[2,-1,1],[3,2,0],[3,3,0],[3,4,0],[3,5,0],[3,6,0],[2,5,0],[2,6,0]]],[2,[[-2,0,2],[-2,0,1],[-2,-1,1],[-2,-1,0],[-3,-1,0],[-4,-1,0],[-5,-1,0],[-6,-1,0],[-7,-1,0],[-2,0,0],[-3,0,0],[-4,0,0],[-5,0,0],[-6,0,0],[-7,0,0],[-7,-2,0],[-7,1,0]]],[0,[[-5,4,2],[-5,4,1],[-6,4,1],[-5,5,1],[-6,5,1],[-6,4,0],[-5,5,0],[-6,5,0],[-5,4,0],[-5,6,0],[-6,6,0],[-5,3,1],[-6,3,1],[-5,3,0],[-6,3,0],[-5,2,1],[-6,2,1],[-5,2,0]]],[1,[[4,0,2],[4,0,1],[5,0,1],[4,-1,2],[4,0,0],[5,0,0],[6,0,0],[3,0,1],[4,-1,1],[5,-1,1],[3,0,2],[4,-1,0],[5,-1,0],[6,-1,0],[3,-1,1],[3,0,0]]],[4,[[-5,-3,2],[-5,-2,2],[-5,-3,1],[-5,-4,1],[-5,-5,1],[-5,-6,1],[-5,-5,0],[-5,-6,0],[-5,-7,0],[-4,-6,1],[-4,-6,0],[-4,-7,0],[-4,-5,1],[-5,-2,1],[-4,-4,1],[-4,-5,0]]],[0,[[0,-2,4],[0,-3,4],[0,-3,3],[1,-3,4],[1,-2,4],[0,-4,3],[1,-1,4],[0,-3,2],[2,-3,4],[1,-4,3],[2,-2,4],[0,-3,1],[2,-1,4]]],[3,[[0,4,2],[-1,4,2],[-2,4,2],[-3,4,2],[0,3,2],[0,2,2],[-2,4,1],[-2,5,1],[-1,4,1],[-1,5,1],[-2,5,0],[-2,6,0],[-1,5,0],[-1,6,0],[-1,4,0],[-2,4,0],[-2,3,0],[-2,3,1]]],[2,[[-2,1,2],[-3,1,2],[-4,1,2],[-4,1,1],[-1,1,2],[-3,1,3],[-4,1,3],[-2,1,3],[-1,1,3],[-4,0,3],[-1,1,1],[-2,1,1],[-3,1,1],[-3,0,3],[-2,0,3]]],[1,[[0,-2,3],[0,-2,2],[4,-2,2],[0,-2,1],[1,-2,1],[2,-2,1],[3,-2,1],[4,-2,1],[5,-2,1],[2,-2,0],[3,-2,0],[4,-2,0],[5,-2,0],[6,-2,0]]],[0,[[4,4,2],[4,4,1],[4,3,2],[4,3,1],[5,3,1],[5,4,1],[4,3,0],[5,3,0],[5,4,0],[4,4,0],[5,5,1],[4,2,0],[4,2,1],[5,2,0],[5,2,1],[4,5,1]]],[4,[[-2,-4,2],[-2,-5,2],[-3,-5,2],[-3,-5,1],[-3,-6,1],[-3,-4,2],[-4,-4,2],[-4,-5,2],[-3,-4,1],[-5,-5,2],[-3,-3,2],[-3,-3,1],[-5,-4,2],[-2,-5,1],[-2,-6,1],[-4,-3,2]]],[2,[[0,3,3],[-1,3,3],[-2,3,3],[-3,3,3],[-4,3,3],[-1,2,3],[-2,2,3],[-3,2,3],[-4,2,3],[-1,2,2],[-2,2,2],[-3,2,2],[-4,2,2],[-5,2,2],[-2,2,4],[-3,2,4],[-5,1,2],[-1,3,2],[-2,3,2],[-3,3,2],[-5,3,2]]],[0,[[-1,0,4],[0,0,4],[0,0,3],[-1,0,3],[-1,0,2],[0,0,2],[-1,0,1],[-1,-1,2],[-1,-1,3],[-1,-1,4],[-1,-1,1],[0,-1,2],[0,-1,3],[0,-1,4],[0,-1,1]]],[3,[[1,-2,3],[1,-1,3],[1,0,3],[1,-3,3],[1,-3,2],[1,-2,2],[1,-1,2],[1,0,2],[1,0,1],[1,1,1],[1,2,1],[1,5,1],[0,0,1],[0,1,1],[0,2,1],[0,3,1],[0,4,1],[0,5,1]]],[1,[[1,-5,2],[4,-5,2],[0,-5,2],[-1,-5,2],[1,-4,2],[4,-4,2],[0,-4,2],[4,-3,2],[1,-4,1],[2,-4,1],[3,-4,1],[4,-4,1],[5,-4,1]]],[4,[[2,-3,3],[2,-4,3],[2,-2,3],[3,-2,3],[3,-3,3],[3,-4,3],[2,-1,3],[3,-1,3],[2,0,3],[2,-2,2],[2,-3,2],[2,-4,2],[2,-5,2],[3,0,3],[3,-2,2],[3,-3,2],[3,-4,2],[3,-5,2]]],[0,[[3,3,3],[2,3,3],[3,3,2],[2,3,2],[1,3,2],[1,3,3],[1,3,1],[2,3,1],[3,3,1],[1,4,1],[1,4,2],[2,4,2],[2,4,1],[3,4,1],[3,4,2]]],[3,[[-4,3,2],[-4,4,2],[-4,3,1],[-4,4,1],[-4,5,1],[-4,3,0],[-4,4,0],[-4,5,0],[-4,6,0],[-3,5,1],[-3,5,0],[-3,6,0],[-3,4,1],[-3,4,0]]],[2,[[-4,-1,2],[-5,-1,2],[-5,0,2],[-4,0,2],[-5,-1,1],[-6,-1,1],[-4,-1,1],[-5,0,1],[-6,0,1],[-4,0,1],[-3,0,1],[-3,0,2],[-3,-1,1],[-3,-1,2],[-2,-1,2],[-5,1,1],[-6,1,1]]],[0,[[-1,-3,3],[-1,-3,4],[-1,-2,3],[-1,-2,4],[-2,-3,4],[-2,-2,3],[-2,-2,4],[-2,-3,3],[-1,-4,3],[-2,-2,2],[-2,-4,3],[-2,-3,2],[-2,-1,3],[-2,-1,4],[-1,-4,2],[-1,-3,2],[-3,-2,2],[-3,-2,3],[-3,-2,4]]],[1,[[0,1,3],[1,1,3],[2,1,3],[3,1,3],[0,1,2],[1,1,2],[2,1,2],[3,1,2],[4,1,2],[0,2,3],[1,2,3],[2,2,3],[3,2,3],[1,2,2],[2,2,2],[3,2,2],[4,2,2]]],[0,[[-2,-2,5],[-2,-1,5],[-2,0,5],[-2,1,5],[-1,-2,5],[-1,-1,5],[-1,0,5],[-1,1,5],[0,-2,5],[0,-1,5],[0,0,5],[0,1,5],[1,-2,5],[1,-1,5],[1,0,5],[1,1,5],[-1,-1,6],[-1,0,6],[0,-1,6],[0,0,6]]]]; // [směr zasunutí, kostky]; pořadí = pořadí skládání
+const N=DATA.length,A=7,DIR=[[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
 const FROM=['shora','od východu','od západu','od severu','od jihu'];
 const $=id=>document.getElementById(id),cv=$('stage'),gl=cv.getContext('webgl2',{antialias:true});
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
@@ -100,20 +100,20 @@ const PIECES=DATA.map(([di,cells],n)=>{
  return{cells,di,gold,tri:new Float32Array(tri),lines:new Float32Array(lines),lo,hi,mid:mul(add(lo,hi),.5)}});
 
 // místa na stole kolem pyramidy (bez překryvů)
-{const boxes=[[-7,-7,7,7]];
+{const boxes=[[-8.4,-8.4,8.4,8.4]];
  [...PIECES].sort((a,b)=>(b.hi[0]-b.lo[0])*(b.hi[1]-b.lo[1])-(a.hi[0]-a.lo[0])*(a.hi[1]-a.lo[1])).forEach((p,i)=>{
   const w=p.hi[0]-p.lo[0],h=p.hi[1]-p.lo[1];
-  for(let r=9;;r+=.5){let done=false;
+  for(let r=10.5;;r+=.5){let done=false;
    for(let s=0;s<72&&!done;s++){const a=i*2.4+s*Math.PI/36,x=Math.cos(a)*r*1.12,y=Math.sin(a)*r*.95,
      b=[x-w/2-.45,y-h/2-.45,x+w/2+.45,y+h/2+.45];
-    if(boxes.every(o=>b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3])){boxes.push(b);p.table=[x-p.mid[0],y-p.mid[1],-p.lo[2]];done=true}}
+    if(boxes.every(o=>b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3])){boxes.push(b);p.table=[x-p.mid[0],y-p.mid[1],-p.lo[2]-.75];done=true}}
    if(done)break}})}
 
 // závislosti pro hru: co musí být na místě dřív
 {const owner=new Map();PIECES.forEach((p,i)=>p.cells.forEach(c=>owner.set(key(c),i)));
  PIECES.forEach(p=>p.need=new Set());
  PIECES.forEach((p,i)=>p.cells.forEach(c=>{
-  for(let t=1;t<13;t++){const j=owner.get(key(add(c,mul(DIR[p.di],t))));if(j!==undefined&&j!==i)PIECES[j].need.add(i)}
+  for(let t=1;t<15;t++){const j=owner.get(key(add(c,mul(DIR[p.di],t))));if(j!==undefined&&j!==i)PIECES[j].need.add(i)}
   const under=owner.get(key(add(c,[0,0,-1])));if(under!==undefined&&under<i)p.need.add(under)}));
  PIECES[N-1].need=new Set(PIECES.keys());PIECES[N-1].need.delete(N-1)}
 
@@ -142,30 +142,42 @@ void main(){
  if(mat==0)c=wood(op,vec3(.80,.55,.31),vec3(.55,.32,.15),2.2);
  else if(mat==1)c=wood(op.yxz,vec3(.70,.43,.22),vec3(.44,.23,.10),2.6);
  else if(mat==2)c=wood(op,vec3(.48,.29,.17),vec3(.22,.12,.07),2.4);
- else if(mat==3)c=wood(op.zxy,vec3(.93,.76,.50),vec3(.76,.55,.31),2.0);
- else if(mat==4)c=wood(op.zyx,vec3(.45,.26,.16),vec3(.20,.10,.06),3.0);
+ else if(mat==3){c=wood(op.zxy,vec3(.90,.72,.47),vec3(.80,.59,.35),2.0);spec=.22;pw=44.;}
+ else if(mat==4){if(deco==1){c=wood(op.zyx,vec3(.70,.41,.22),vec3(.55,.29,.14),2.6);}else{c=wood(op.zyx,vec3(.30,.17,.10),vec3(.13,.07,.04),3.0);}spec=.3;pw=50.;}
  else if(mat==5){c=mix(vec3(.62,.43,.11),vec3(.78,.60,.24),vn(op*5.));spec=.45;pw=30.;}
- else if(mat==7){float pl=floor(wp.y/3.4);c=wood(wp+vec3(pl*7.3,0,pl*.7),vec3(.66,.53,.37),vec3(.42,.30,.19),1.3);
+ else if(mat==7){float pl=floor(wp.y/3.4);c=wood(wp+vec3(pl*7.3,0,pl*.7),vec3(.27,.19,.13),vec3(.17,.115,.075),1.3);
    c*=.86+.2*h(vec3(pl));c*=1.-.45*smoothstep(.035,.0,abs(fract(wp.y/3.4)-.0)*3.4);c*=1.-.15*vn(wp*vec3(.7,5.,1.));spec=.04;}
  else c=wood(op,vec3(.55,.34,.18),vec3(.32,.18,.09),2.);
+ float cavity=0.;
  if(deco==1){
   vec3 an=abs(N);bool xs=an.x>an.y;
-  float u=xs?op.y*sign(N.x):-op.x*sign(N.y);
-  float z=op.z,row=floor(z),face=xs?(N.x>0.?0.:1.):(N.y>0.?2.:3.);
-  if(z<.42){ // lem u paty
-   vec2 g=vec2(fract(u*2.),(z-.08)/.28);
-   if(g.y>0.&&g.y<1.){float k=step(.18,abs(g.x-.5))*step(abs(g.x-.5),.3)+step(abs(g.x-.5),.18)*step(.6,g.y);c*=1.-.45*k;}
-   c*=1.-.5*step(abs(z-.4),.018);
-  }else{
-   float id=floor(h(vec3(floor(u),row,face))*8.);
-   vec2 g=vec2(fract(u),(fract(z)-(row<.5?.42:0.))/(row<.5?.58:1.));
-   if(mat==5){g=vec2(u*.5+.5,(z-4.)/1.3);id=floor(mod(face,2.))+2.;}
-   if(g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.){
-    vec3 t=texture(atlas,vec2((id+g.x)/8.,1.-g.y)).rgb;
-    c=mix(c,c*.28,t.r);c=mix(c,vec3(.62,.16,.08),t.g*.9);c=mix(c,vec3(.08,.45,.45),t.b*.9);
-    if(mat==4)c=mix(c,vec3(.86,.66,.36),t.r*.55);}
-   if(mat!=5)c=mix(c,vec3(.9,.7,.3),step(abs(fract(z)-.95),.015)*.7);
-  }}
+  vec3 T=xs?vec3(0,sign(N.x),0):vec3(-sign(N.y),0,0),B=normalize(cross(N,T));if(B.z<0.)B=-B;
+  float u=dot(op,T),z=op.z,row=floor(z),face=xs?(N.x>0.?0.:1.):(N.y>0.?2.:3.);
+  float id=floor(h(vec3(floor(u),row,face))*12.);
+  vec2 g=vec2(fract(u),fract(z));
+  if(mat==5){g=vec2(u*.5+.5,(z-5.)/1.35);id=face+4.;}
+  if(g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.){
+   vec3 V=normalize(eye-wp);
+   vec2 par=vec2(dot(V,T),dot(V,B))/max(dot(V,N),.35)*vec2(.028,.022);
+   vec2 q=vec2((id+clamp(g.x,.01,.99))/12.,1.-g.y);
+   float dep=texture(atlas,q).b;
+   q-=vec2(par.x/12.,-par.y)*dep;
+   vec2 e=vec2(2./3072.,2./256.);
+   vec4 t=texture(atlas,q);
+   float gx=texture(atlas,q+vec2(e.x,0)).b-texture(atlas,q-vec2(e.x,0)).b;
+   float gy=texture(atlas,q-vec2(0,e.y)).b-texture(atlas,q+vec2(0,e.y)).b;
+   N=normalize(N+(gx*T+gy*B)*1.7);
+   // ožehnutí okolo a zuhelnatělé dno drážky
+   c=mix(c,c*vec3(.55,.36,.24),clamp(t.g*1.25,0.,1.)*.85);
+   float burn=smoothstep(.12,.75,t.r);
+   vec3 charc=mix(vec3(.17,.075,.025),vec3(.045,.022,.012),vn(op*26.));
+   if(mat==5)charc=vec3(.30,.17,.03);
+   c=mix(c,charc,burn*.95);spec*=1.-burn*.8;cavity=t.b;
+  }
+  // dvě vypálené linky mezi patry
+  float fz=fract(z),line=max(1.-smoothstep(.008,.022,abs(fz-.035)),1.-smoothstep(.008,.022,abs(fz-.965)));
+  if(mat!=5)c=mix(c,vec3(.12,.055,.02),line*.85);
+ }
  vec3 s=sp.xyz/sp.w*.5+.5;float lit=0.;
  float bias=max(.0035*(1.-dot(N,sun)),.0012);
  for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)
@@ -174,11 +186,11 @@ void main(){
  float diff=max(dot(N,sun),0.)*lit;
  vec3 amb=mix(vec3(.30,.20,.13),vec3(.50,.50,.54),N.z*.5+.5);
  vec3 V=normalize(eye-wp);float sp2=pow(max(dot(N,normalize(sun+V)),0.),pw)*spec*lit;
- vec3 col=c*(amb+vec3(1.12,.94,.72)*diff)+vec3(1.,.9,.65)*sp2+c*glow*vec3(.9,.7,.25);
- if(mat==7)col=mix(col,vec3(.16,.10,.06),smoothstep(17.,34.,length(wp.xy)));
+ vec3 col=c*(amb*(1.-cavity*.35)+vec3(.86,.72,.55)*diff*(1.-cavity*.18))+vec3(1.,.9,.65)*sp2+c*glow*vec3(.9,.7,.25);
+ if(mat==7)col=mix(col,vec3(.075,.048,.032),smoothstep(12.,36.,length(wp.xy)));
  o=vec4(pow(col,vec3(.95)),1.);}`;
 const LFS=`#version 300 es
-precision highp float;out vec4 o;void main(){o=vec4(.10,.05,.02,.62);}`;
+precision highp float;out vec4 o;void main(){o=vec4(.10,.05,.02,.42);}`;
 const SFS=`#version 300 es
 precision highp float;void main(){}`;
 function program(fs){const p=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
@@ -186,35 +198,60 @@ function program(fs){const p=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SH
 function mesh(data){const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
  [[0,3,0],[1,3,12],[2,2,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o)});return{vao,n:data.length/8}}
 
-/* ---------- vyřezávané znaky (vlastní kresby) ---------- */
+/* ---------- vypalované znaky (vlastní kresby) ---------- */
 function atlasCanvas(){
- const c=document.createElement('canvas');c.width=2048;c.height=256;const x=c.getContext('2d');
- x.fillStyle='#000';x.fillRect(0,0,2048,256);x.lineCap=x.lineJoin='round';
- const P=(d,col='#f00',w=11,fill)=>{const p=new Path2D(d);x.strokeStyle=x.fillStyle=col;x.lineWidth=w;fill?x.fill(p):x.stroke(p)};
+ const c=document.createElement('canvas');c.width=3072;c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#000';x.fillRect(0,0,3072,256);x.lineCap=x.lineJoin='round';
+ const circle=(cx,cy,r)=>'M'+(cx+r)+' '+cy+'a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0a'+r+' '+r+' 0 1 0 '+(2*r)+' 0';
  const G=[
-  ()=>{P('M40 112 Q128 45 216 108 Q128 165 40 112 Z');P('M102 108a24 24 0 1 0 48 0a24 24 0 1 0 -48 0','#00f',8,1);P('M36 82 Q128 20 220 76','#f00',16);P('M118 148 L110 214');P('M140 146 Q175 215 215 190 Q212 165 195 176')},
-  ()=>{P('M128 30 C60 30 90 118 128 122 C166 118 196 30 128 30 Z','#f00',15);P('M62 134 H194 M128 122 V226','#f00',18);P('M104 62a24 24 0 1 0 48 0a24 24 0 1 0 -48 0','#0f0',8,1)},
-  ()=>{P('M128 70a42 62 0 1 0 .1 0','#f00',12);P('M86 122 H170 M128 122 V194','#f00',7);P('M110 44a18 18 0 1 0 36 0a18 18 0 1 0 -36 0','#0f0',8,1);P('M88 104 Q30 90 34 40 M168 104 Q226 90 222 40 M88 150 L40 172 L46 220 M168 150 L216 172 L210 220','#00f',12)},
-  ()=>{P('M70 70 Q95 30 128 62 L120 96 Q190 100 214 178 L150 170 Q80 170 80 110 L96 76 L60 82 Z','#f00',10);P('M118 170 V214 H148 M150 170 V214 H180');P('M92 60a8 8 0 1 0 .1 0','#0f0',8,1)},
-  ()=>{for(const y of[55,105,155])P(`M38 ${y} l30 24 30 -24 30 24 30 -24 30 24 30 -24`,'#00f',12);P('M58 214 H198','#f00',14)},
-  ()=>{P('M128 22 C64 22 58 40 58 70 V190 C58 220 80 226 128 226 C176 226 198 220 198 190 V70 C198 40 192 22 128 22 Z M52 238 H204','#f00',10);P('M128 45a22 22 0 1 0 .1 0','#0f0',8,1);P('M92 112 H164 M92 140 l18 -12 18 12 18 -12 18 12 M100 196 V168 H156 V196','#f00',9);P('M104 180a6 6 0 1 0 .1 0 M150 180a6 6 0 1 0 .1 0','#00f',8)},
-  ()=>{P('M128 24 C96 60 100 190 128 228 C160 180 170 70 128 24 Z','#f00',10);P('M128 50 V206','#00f',9);P('M58 70 H84 M58 120 H84 M58 170 H84 M178 70 H204 M178 120 H204 M178 170 H204','#f00',13)},
-  ()=>{P('M128 42a46 46 0 1 0 .1 0','#0f0',8,1);P('M128 42a46 46 0 1 0 .1 0','#f00',9);P('M30 150 Q128 100 226 150 M46 180 H210 M80 208 H176','#f00',12);P('M30 150 l12 40 M226 150 l-12 40','#00f',10)}];
- G.forEach((draw,i)=>{x.setTransform(1,0,0,1,i*256,0);draw();x.strokeStyle='#f00';x.lineWidth=5;x.strokeRect(12,8,232,240)});
+  // Horovo oko
+  [['M40 112Q122 46 214 106Q126 164 40 112Z',9],[circle(126,108,24),8],[circle(126,108,8),9],['M34 84Q128 20 222 76',13],['M116 146Q116 186 100 214M142 144Q158 206 198 208Q226 200 210 178Q190 172 190 192',8]],
+  // skarab
+  [['M128 66C78 66 82 178 128 190C174 178 178 66 128 66Z',9],['M128 100V188M90 100Q128 112 166 100',7],[circle(128,48,15),8],['M92 96Q42 82 44 42M164 96Q214 82 212 42M86 136L40 140L30 182M170 136L216 140L226 182M96 172L66 204L72 232M160 172L190 204L184 232',8]],
+  // anch
+  [['M128 126C62 92 84 24 128 24C172 24 194 92 128 126Z',13],['M74 134H182M128 134V230',16],['M54 40V216M202 40V216',5]],
+  // sokol
+  [['M82 62Q108 28 140 52Q154 68 146 90Q190 112 214 190L170 176Q138 188 108 168Q80 136 96 92L64 86Z',8],[circle(112,62,7),8],['M126 116Q164 134 188 176M118 140Q142 156 158 172',6],['M120 180V220H94M146 182V220H122M54 232H202',8]],
+  // voda a slunce
+  [[circle(128,62,32),9],[circle(128,62,9),10],['M40 130l22-17 22 17 22-17 22 17 22-17 22 17 22-17 22 17M40 168l22-17 22 17 22-17 22 17 22-17 22 17 22-17 22 17M40 206l22-17 22 17 22-17 22 17 22-17 22 17 22-17 22 17',8]],
+  // kartuše
+  [['M128 20C74 20 62 34 62 68V190C62 216 82 224 128 224C174 224 194 216 194 190V68C194 34 182 20 128 20ZM58 238H198',9],[circle(128,62,19),8],['M96 108H160M96 130l16-12 16 12 16-12 16 12',8],['M128 150V196M104 162H152M100 196H156',8]],
+  // pero Maat
+  [['M132 22C70 46 82 150 122 196C178 150 186 46 132 22Z',9],['M130 46Q118 130 124 236',8],['M124 78l-26-14M122 108l-28-12M122 138l-24-10M128 78l28-18M126 108l32-18M125 138l30-18M124 166l22-14',6]],
+  // okřídlený kotouč
+  [[circle(128,92,24),10],[circle(128,92,8),9],
+   ['M100 82Q60 58 20 66Q40 100 100 104M156 82Q196 58 236 66Q216 100 156 104M46 76L58 96M70 76L80 100M210 76L198 96M186 76L176 100',7],
+   ['M110 122L78 196M121 126L108 206M135 126L148 206M146 122L178 196M56 228H200',7]],
+  // pilíř džed
+  [['M108 236L116 96H140L148 236ZM76 236H180',9],['M80 40H176M84 64H172M80 88H176M90 110H166',12],['M112 40V22H144V40M116 130V216M140 130V216',6]],
+  // lotos
+  [['M128 36Q92 92 128 158Q164 92 128 36Z',9],['M128 158Q68 148 56 72Q108 84 120 134M128 158Q188 148 200 72Q148 84 136 134',8],['M128 158Q48 176 30 124Q70 120 108 150M128 158Q208 176 226 124Q186 120 148 150',8],['M128 160V236M100 236Q96 196 72 188M156 236Q160 196 184 188',8]],
+  // kobra
+  [['M88 226C194 232 196 176 128 176C76 176 72 146 112 138C152 128 158 100 136 88C96 92 82 36 130 30C166 28 172 62 150 74',13],['M130 52l26 2M112 76Q128 90 140 78',7],[circle(196,58,16),8]],
+  // pyramida a hvězdy
+  [['M30 204L128 64L226 204ZM128 64L150 204',9],['M66 170H108M88 140H118M144 170H194',6],['M58 46v34M41 63h34M46 51l24 24M70 51l-24 24M198 46v34M181 63h34M186 51l24 24M210 51l-24 24',6],['M30 230H226',10]]];
+ const pass=(stroke,shadow,blur,w)=>G.forEach((g,i)=>{x.setTransform(1,0,0,1,i*256,0);x.strokeStyle=stroke;x.shadowColor=shadow;x.shadowBlur=blur;
+  for(const[d,lw]of g){x.lineWidth=lw*w;x.stroke(new Path2D(d))}
+  x.lineWidth=3*w;x.stroke(new Path2D('M10 14H246V242H10Z'))});
+ // stín se posune na místo, samotná čára se kreslí mimo obraz: vznikne čisté rozmazání
+ const soft=(col,blur,w)=>{const far=4000;G.forEach((g,i)=>{x.setTransform(1,0,0,1,i*256-far,0);x.strokeStyle='#000';x.shadowColor=col;x.shadowBlur=blur;x.shadowOffsetX=far;
+  for(const[d,lw]of g){x.lineWidth=lw*w;x.stroke(new Path2D(d))}
+  x.lineWidth=3*w;x.stroke(new Path2D('M10 14H246V242H10Z'))});x.shadowOffsetX=0};
+ x.globalCompositeOperation='lighter';
+ pass('#f00','transparent',0,1);soft('#0f0',22,1.7);soft('#00f',7,1.15);
  return c}
-
 /* ---------- kamera a scéna ---------- */
 const M={mul(a,b){const r=new Float32Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)r[c*4+i]+=a[k*4+i]*b[c*4+k];return r},
  look(e,t){const f=norm(sub(t,e)),s=norm(cross(f,[0,0,1])),u=cross(s,f);return{m:new Float32Array([s[0],u[0],-f[0],0,s[1],u[1],-f[1],0,s[2],u[2],-f[2],0,-dot(s,e),-dot(u,e),dot(f,e),1]),f,s,u}},
  persp:(fov,a,n,f)=>{const t=1/Math.tan(fov/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])},
  ortho:(r,n,f)=>new Float32Array([1/r,0,0,0,0,1/r,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1])};
-const SUN=norm([-.45,-.5,.75]),LVP=M.mul(M.ortho(26,1,90),M.look(mul(SUN,45),[0,0,0]).m);
-let yaw=.62,pitch=.55,dist=50,time=0,goal=N,playing=false,explode=0,dirty=true,W,H,cam;
+const SUN=norm([-.45,-.5,.75]),LVP=M.mul(M.ortho(33,1,110),M.look(mul(SUN,55),[0,0,0]).m);
+let yaw=.62,pitch=.55,dist=63,time=0,goal=N,playing=false,explode=0,dirty=true,W,H,cam;
 let game=false,placed=new Set(),flying=new Map(),shake=null,hinted=-1;
 const main=program(FS),line=program(LFS),shadow=program(SFS);
-const floor=mesh(new Float32Array([[-60,-60],[60,-60],[60,60],[-60,-60],[60,60],[-60,60]].flatMap(([x,y])=>[x,y,-.36,0,0,1,7,0])));
-// rám pod pyramidou
-const base=(()=>{const t=[];for(const pl of[cubeBox([-6.35,-6.35,-.36],[6.35,6.35,-.002])])for(const f of pl)for(let i=1;i<f.p.length-1;i++)for(const p of[f.p[0],f.p[i],f.p[i+1]])t.push(...p,...f.n,4,0);return mesh(new Float32Array(t))})();
+const floor=mesh(new Float32Array([[-60,-60],[60,-60],[60,60],[-60,-60],[60,60],[-60,60]].flatMap(([x,y])=>[x,y,-.75,0,0,1,7,0])));
+// dvoustupňový podstavec
+const base=(()=>{const t=[];for(const[r,z0,z1]of[[7.3,-.36,-.16],[7.6,-.75,-.36]])for(const f of cubeBox([-r,-r,z0],[r,r,z1===-.16?-.002:z1]))for(let i=1;i<f.p.length-1;i++)for(const p of[f.p[0],f.p[i],f.p[i+1]])t.push(...p,...f.n,4,0);return mesh(new Float32Array(t))})();
 function cubeBox(a,b){return cube([0,0,0]).map(f=>({n:f.n,p:f.p.map(p=>p.map((v,i)=>v?b[i]:a[i]))}))}
 PIECES.forEach(p=>{p.m=mesh(p.tri);p.l=mesh(p.lines)});
 gl.activeTexture(gl.TEXTURE1);const at=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,at);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlasCanvas());gl.generateMipmap(gl.TEXTURE_2D);
@@ -251,7 +288,7 @@ function render(){
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);scene(shadow,LVP);gl.disable(gl.POLYGON_OFFSET_FILL);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.16,.10,.06,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.075,.048,.032,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.bindTexture(gl.TEXTURE_2D,st);gl.useProgram(main.p);
  gl.uniform1i(main.u.sh,0);gl.uniform1i(main.u.atlas,1);gl.uniform3fv(main.u.eye,eye);gl.uniform3fv(main.u.sun,SUN);
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);scene(main,VP);gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -284,7 +321,7 @@ function ui(){
  [...$('list').children].forEach((b,i)=>b.classList.toggle('in',progress(i)>=1));
  const i=Math.min(N-1,Math.floor(time)),p=PIECES[i];
  $('status').textContent=game?(placed.size===N?'Pyramida stojí. Zlatý vrchol září.':message||`Usazeno ${placed.size} z ${N}. Vyberte další díl.`)
-  :time===0?'Díly leží na stole. Stiskněte „Složit“, nebo to zkuste sami.':time>=N?'Hotovo. Sedmnáct dílů zapadlo na své místo.'
+  :time===0?'Díly leží na stole. Stiskněte „Složit“, nebo to zkuste sami.':time>=N?'Hotovo. Třicet čtyři díly zapadly na své místo.'
   :`Díl ${i+1} z ${N}: ${p.gold?'zlatý vrchol se snáší shora':p.di?'zasouvá se vodorovně '+FROM[p.di]:'pokládá se shora'}.`;
  dirty=true}
 function pick(i){
@@ -311,17 +348,17 @@ const ptr=new Map();let moved=0,pinch=0;
 cv.onpointerdown=e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(ptr.size===1)moved=0;pinch=0};
 cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
  if(ptr.size===1){yaw-=dx*.008;pitch=Math.min(1.45,Math.max(.12,pitch+dy*.006))}
- else{const[a,b]=[...ptr.values()],s=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.min(80,Math.max(20,dist*pinch/s));pinch=s;moved=99}
+ else{const[a,b]=[...ptr.values()],s=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.min(105,Math.max(24,dist*pinch/s));pinch=s;moved=99}
  dirty=true};
 cv.onpointerup=e=>{if(game&&ptr.size===1&&moved<8){const i=hit(e);if(i>=0)pick(i)}ptr.delete(e.pointerId)};
 cv.onpointercancel=e=>ptr.delete(e.pointerId);
-cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(80,Math.max(20,dist*Math.exp(e.deltaY*.001)));dirty=true},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(105,Math.max(24,dist*Math.exp(e.deltaY*.001)));dirty=true},{passive:false});
 function resize(){const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;dirty=true}
 addEventListener('resize',resize);
 let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
- if(playing){time=Math.min(goal,time+dt/2);if(time>=goal)playing=false;ui()}
+ if(playing){time=Math.min(goal,time+dt/1.5);if(time>=goal)playing=false;ui()}
  for(const[i,t]of flying){const u=t+dt/2;if(u>=1){flying.delete(i);placed.add(i)}else flying.set(i,u);ui()}
  if(shake){shake.t+=dt;if(shake.t>.5)shake=null;dirty=true}
  if(dirty){dirty=false;render()}
